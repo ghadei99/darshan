@@ -1,6 +1,6 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
-import { languageMatchInstruction } from "@/lib/language/reply-language";
+import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
 import { JSON_VOICE_NOTE } from "../prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import type { NyayaAnalyzeResponse, NyayaSteps } from "./types";
@@ -55,7 +55,7 @@ async function geminiAnalyze(argument: string): Promise<NyayaAnalyzeResponse> {
     fallacies?: string[];
   }>({
     systemInstruction: NYAYA_SYSTEM_PROMPT,
-    userPrompt: `${languageMatchInstruction(argument)}\n\nAnalyze this argument:\n\n${argument}`,
+    userPrompt: `${jsonLanguageMatchInstruction(argument)}\n\nAnalyze this argument:\n\n${argument}`,
     temperature: 0.3,
   });
 

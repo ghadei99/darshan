@@ -1,6 +1,6 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
-import { languageMatchInstruction } from "@/lib/language/reply-language";
+import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
 import { JSON_VOICE_NOTE } from "../prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import type {
@@ -84,7 +84,7 @@ async function geminiAnalyze(
 ): Promise<DharmaAnalyzeResponse> {
   const data = await generateJson<Partial<DharmaAnalyzeResponse>>({
     systemInstruction: DHARMA_SYSTEM_PROMPT,
-    userPrompt: `${languageMatchInstruction(`${dilemma}\n${optionA}\n${optionB}`)}\n\nDilemma: ${dilemma}\n\nOption A: ${optionA}\n\nOption B: ${optionB}`,
+    userPrompt: `${jsonLanguageMatchInstruction(`${dilemma}\n${optionA}\n${optionB}`)}\n\nDilemma: ${dilemma}\n\nOption A: ${optionA}\n\nOption B: ${optionB}`,
     temperature: 0.4,
   });
 

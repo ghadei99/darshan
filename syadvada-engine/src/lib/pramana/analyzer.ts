@@ -1,6 +1,6 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
-import { languageMatchInstruction } from "@/lib/language/reply-language";
+import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
 import { JSON_VOICE_NOTE } from "../prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import type { PramanaAnalyzeResponse, PramanaId } from "./types";
@@ -101,7 +101,7 @@ async function geminiAnalyze(claim: string): Promise<PramanaAnalyzeResponse> {
     philosophical_critique: string;
   }>>({
     systemInstruction: PRAMANA_SYSTEM_PROMPT,
-    userPrompt: `${languageMatchInstruction(claim)}\n\nAnalyze this claim:\n\n${claim}`,
+    userPrompt: `${jsonLanguageMatchInstruction(claim)}\n\nAnalyze this claim:\n\n${claim}`,
     temperature: 0.3,
   });
 

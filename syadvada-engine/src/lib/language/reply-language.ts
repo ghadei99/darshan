@@ -95,9 +95,19 @@ export function languageMatchInstruction(userText: string): string {
 - Write ALL user-facing prose in that same language. Matching language is more important than matching English fluency.
 - Roman script is acceptable for Hindi, Odia, and other Indian languages when the user wrote in Roman.
 - Do not translate their question into English and answer only in English.
-- JSON keys/schema stay in English. String values (analysis, reply, critique, questions) follow the user's language.
 - Sanskrit technical terms may stay in Sanskrit/IAST, but gloss them in the user's language.`;
 }
+
+/** Extra line for JSON analyzers only — do not attach to spoken debate replies. */
+export function jsonLanguageMatchInstruction(userText: string): string {
+  return `${languageMatchInstruction(userText)}
+- JSON keys/schema stay in English. Only string values follow the user's language.`;
+}
+
+export const PLAIN_SPEECH_RULE = `OUTPUT FORMAT (non-negotiable):
+- Reply as spoken prose the challenger would hear in the arena.
+- Do NOT output JSON, YAML, markdown fences, or keys such as analysis, reply, critique, questions.
+- Do NOT wrap the message in braces. Write sentences only.`;
 
 export function latestUserText(history: Array<{ role: string; content: string }>): string {
   for (let i = history.length - 1; i >= 0; i -= 1) {

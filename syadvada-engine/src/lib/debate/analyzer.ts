@@ -1,8 +1,10 @@
 import { generateJson, generateText } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
 import {
+  jsonLanguageMatchInstruction,
   languageMatchInstruction,
   latestUserText,
+  PLAIN_SPEECH_RULE,
 } from "@/lib/language/reply-language";
 import { JSON_VOICE_NOTE } from "../prompts/voice";
 import {
@@ -10,6 +12,7 @@ import {
   lastUserMessage,
   needsDebateClarification,
 } from "./clarify";
+import { unwrapSpokenReply } from "./unwrap-reply";
 import {
   ADVAITA_PERSONA,
   CARVAKA_PERSONA,
@@ -53,6 +56,8 @@ async function geminiClarify(
 
 ${languageMatchInstruction(latest)}
 
+${PLAIN_SPEECH_RULE}
+
 The challenger's latest line is NOT a debate thesis (greeting, small talk, or too vague).
 Do NOT analyze it as a philosophical claim and do NOT start arguing.
 Stay in character, but be mature: ask what they mean and what claim they want to debate.
@@ -63,7 +68,7 @@ Stay in character, but be mature: ask what they mean and what claim they want to
   });
 
   return {
-    reply,
+    reply: unwrapSpokenReply(reply),
     school,
     schoolLabel: meta.label,
     analyzer: "gemini",
@@ -82,6 +87,8 @@ async function geminiReply(
 
 ${languageMatchInstruction(latest)}
 
+${PLAIN_SPEECH_RULE}
+
 Respond as a direct rejoinder to the challenger's LATEST statement in this vāda-kathā. Push back hard, poke holes, and end with a follow-up question. Do not break character. Never mention being an AI.${
       school === "carvaka"
         ? "\n\nIf they cite scripture, karma, soul, or rebirth: attack immediately — demand sensory proof with wit."
@@ -93,7 +100,7 @@ Respond as a direct rejoinder to the challenger's LATEST statement in this vāda
   });
 
   return {
-    reply,
+    reply: unwrapSpokenReply(reply),
     school,
     schoolLabel: meta.label,
     analyzer: "gemini",
@@ -121,7 +128,7 @@ Respond ONLY with valid JSON:
   "strengths_user": "1-2 sentences on what the challenger did well — specific, not generic",
   "strengths_opponent": "1-2 sentences on how ${meta.label} pressed their case — specific, not generic"
 }`,
-    userPrompt: `${languageMatchInstruction(latestUserText(history))}\n\nFull debate transcript:\n\n${formatHistory(history)}`,
+    userPrompt: `${jsonLanguageMatchInstruction(latestUserText(history))}\n\nFull debate transcript:\n\n${formatHistory(history)}`,
     temperature: 0.4,
   });
 

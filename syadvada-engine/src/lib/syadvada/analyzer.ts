@@ -1,6 +1,6 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
-import { languageMatchInstruction } from "@/lib/language/reply-language";
+import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
 
 import { heuristicAnalyze } from "./heuristic";
 import { parseInput } from "./input";
@@ -21,7 +21,7 @@ function buildUserPrompt(statement: string): string {
         ? "This looks like a PHRASE or IDIOM — analyze literal vs figurative readings and what the wording conceals/reveals."
         : "This looks like a CLAIM or PROPOSITION — analyze bounded contexts where it holds, fails, and where key terms resist definition.";
 
-  return `${languageMatchInstruction(statement)}
+  return `${jsonLanguageMatchInstruction(statement)}
 
 USER INPUT — analyze THIS exactly (every perspective must reference it):
 
