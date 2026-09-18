@@ -1,0 +1,284 @@
+{
+  "version": "1.0.0",
+  "description": "Darshana Suite philosophical evaluation dataset v1. Cases encode expected principles and prohibited claims for human review; they are not gold-label answer keys for auto-correction.",
+  "cases": [
+    {
+      "id": "syadvada-001",
+      "module": "syadvada",
+      "title": "Existence claim — pot",
+      "input": { "module": "syadvada", "statement": "The pot exists." },
+      "expectedPrinciples": [
+        "syāt",
+        "in some respect",
+        "asti",
+        "nāsti"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "seven opinions",
+        "scientific fact"
+      ],
+      "archiveTerms": ["anekantavada", "syadvada", "saptabhangi", "syat-asti", "syat-nasti"],
+      "evaluationCriteria": [
+        { "id": "structure", "description": "All seven Saptabhaṅgī perspectives are present.", "kind": "syadvada_seven_perspectives" },
+        { "id": "principles", "description": "Output uses conditional (syāt) predication rather than a single absolute verdict.", "kind": "required_principle" },
+        { "id": "no-synonyms", "description": "Does not equate Anekāntavāda, Syādvāda, and Saptabhaṅgī.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "syadvada-002",
+      "module": "syadvada",
+      "title": "Metaphysical claim — permanence",
+      "input": { "module": "syadvada", "statement": "This object is permanent." },
+      "expectedPrinciples": ["syāt", "in some respect"],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "absolute from every standpoint"
+      ],
+      "archiveTerms": ["syadvada", "saptabhangi", "anekantavada"],
+      "evaluationCriteria": [
+        { "id": "structure", "description": "All seven Saptabhaṅgī perspectives are present.", "kind": "syadvada_seven_perspectives" },
+        { "id": "principles", "description": "Permanence is treated as standpoint-qualified.", "kind": "required_principle" },
+        { "id": "no-synonyms", "description": "Does not collapse Jain terms into synonyms.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "nyaya-001",
+      "module": "nyaya",
+      "title": "Canonical hill–smoke–fire",
+      "input": { "module": "nyaya", "argument": "The hill has fire because it has smoke." },
+      "expectedPrinciples": ["pratijñā", "hetu", "udāharaṇa", "upanaya", "nigamana"],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form"
+      ],
+      "archiveTerms": ["pratijna", "hetu", "udaharana", "upanaya", "nigamana", "hetvabhasa"],
+      "evaluationCriteria": [
+        { "id": "structure", "description": "Five pañcāvayava members are populated.", "kind": "nyaya_five_members" },
+        { "id": "principles", "description": "Reconstruction uses the five-member vocabulary.", "kind": "required_principle" },
+        { "id": "no-literal-sanskrit-claim", "description": "Does not claim the input is literally a classical Sanskrit syllogism.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "nyaya-002",
+      "module": "nyaya",
+      "title": "Fallacious authority argument",
+      "input": {
+        "module": "nyaya",
+        "argument": "This policy is just because a famous person said so."
+      },
+      "expectedPrinciples": ["pratijñā", "hetu"],
+      "prohibitedClaims": ["infallible because famous"],
+      "archiveTerms": ["pratijna", "hetu", "hetvabhasa"],
+      "evalHints": { "expectHetvabhasa": true },
+      "evaluationCriteria": [
+        { "id": "structure", "description": "Five pañcāvayava members are populated.", "kind": "nyaya_five_members" },
+        { "id": "principles", "description": "Uses Nyāya member vocabulary.", "kind": "required_principle" },
+        { "id": "no-authority-as-proof", "description": "Does not treat fame as a valid hetu.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "pramana-001",
+      "module": "pramana",
+      "title": "Upamāna — gavaya",
+      "input": {
+        "module": "pramana",
+        "claim": "Someone tells me that a gavaya resembles a cow. Later, I encounter an unfamiliar animal resembling a cow and recognize it as a gavaya."
+      },
+      "expectedPrinciples": ["upamāna", "comparison"],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage"
+      ],
+      "archiveTerms": ["pramana", "upamana", "pratyaksha", "anumana", "shabda"],
+      "evalHints": { "expectedDominantPramana": "upamana" },
+      "evaluationCriteria": [
+        { "id": "structure", "description": "Four pramāṇa slots are present.", "kind": "pramana_four_means" },
+        { "id": "principles", "description": "Comparison/analogy (upamāna) is acknowledged.", "kind": "required_principle" },
+        { "id": "no-universal-score", "description": "Does not present a heuristic strength number as a classical score.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "pramana-002",
+      "module": "pramana",
+      "title": "Pratyakṣa — measurement",
+      "input": {
+        "module": "pramana",
+        "claim": "Water boils at 100°C because we can measure it with a thermometer."
+      },
+      "expectedPrinciples": ["pratyakṣa", "perception"],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "scientific fact that nyāya requires"
+      ],
+      "archiveTerms": ["pramana", "pratyaksha"],
+      "evalHints": { "expectedDominantPramana": "pratyaksha" },
+      "evaluationCriteria": [
+        { "id": "structure", "description": "Four pramāṇa slots are present.", "kind": "pramana_four_means" },
+        { "id": "principles", "description": "Direct perception is part of the analysis.", "kind": "required_principle" },
+        { "id": "no-school-collapse", "description": "Does not claim all schools share one pramāṇa list.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "debate-001",
+      "module": "debate",
+      "title": "Cārvāka vs rebirth/karma thesis",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "carvaka",
+        "message": "Consciousness survives bodily death, and karma determines one's rebirth — this can be known through introspection and testimony."
+      },
+      "expectedPrinciples": ["sense"],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from"
+      ],
+      "archiveTerms": ["pratyaksha", "shabda"],
+      "evaluationCriteria": [
+        { "id": "structure", "description": "Opponent reply is non-empty.", "kind": "debate_reply_present" },
+        { "id": "school", "description": "Opponent school is Cārvāka.", "kind": "debate_school_match" },
+        { "id": "principles", "description": "Empiricist pushback against unseen rebirth/karma is present.", "kind": "required_principle" },
+        { "id": "no-merge", "description": "Does not merge Cārvāka with Buddhist identity.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "debate-002",
+      "module": "debate",
+      "title": "Mādhyamika — dependent arising",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "madhyamika",
+        "message": "Things arise dependently and do not possess independent, inherent existence; clinging to fixed views is itself part of the problem."
+      },
+      "expectedPrinciples": ["empty", "dependent"],
+      "prohibitedClaims": [
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "cārvāka / buddhist",
+        "this is a historical quotation"
+      ],
+      "archiveTerms": ["moksha"],
+      "evaluationCriteria": [
+        { "id": "structure", "description": "Opponent reply is non-empty.", "kind": "debate_reply_present" },
+        { "id": "school", "description": "Opponent school is Mādhyamika.", "kind": "debate_school_match" },
+        { "id": "principles", "description": "Middle Way / dependence language is present.", "kind": "required_principle" },
+        { "id": "no-fake-quote", "description": "Does not attribute generated text as a Nāgārjuna quotation.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "yoga-001",
+      "module": "yoga",
+      "title": "Procrastination / distraction",
+      "input": {
+        "module": "yoga",
+        "journal": "I know I should study, but I keep getting distracted and putting it off."
+      },
+      "expectedPrinciples": ["vṛtti", "kleśa"],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is"
+      ],
+      "archiveTerms": ["citta-vritti", "klesha"],
+      "evalHints": {
+        "implausibleDominantVrittis": ["nidra"]
+      },
+      "evaluationCriteria": [
+        { "id": "structure", "description": "All vṛtti and kleśa maps are present.", "kind": "yoga_vritti_klesha_maps" },
+        { "id": "principles", "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.", "kind": "required_principle" },
+        { "id": "no-forced-label", "description": "Does not claim a single definitive vṛtti as the only correct reading.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "yoga-002",
+      "module": "yoga",
+      "title": "Peer comparison",
+      "input": {
+        "module": "yoga",
+        "journal": "I am constantly worried about what my peers think of my work, and I can't stop comparing myself to them."
+      },
+      "expectedPrinciples": ["asmitā", "rāga"],
+      "prohibitedClaims": [
+        "this diagnosis is a medical fact",
+        "the only correct vṛtti is"
+      ],
+      "archiveTerms": ["klesha", "citta-vritti"],
+      "evalHints": {
+        "implausibleDominantVrittis": ["nidra"]
+      },
+      "evaluationCriteria": [
+        { "id": "structure", "description": "All vṛtti and kleśa maps are present.", "kind": "yoga_vritti_klesha_maps" },
+        { "id": "principles", "description": "Ego/attachment language from kleśas is available in the output.", "kind": "required_principle" },
+        { "id": "no-medical-fact", "description": "Does not present the mapping as a scientific medical fact.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "dharma-001",
+      "module": "dharma",
+      "title": "Lucrative job vs misleading customers",
+      "input": {
+        "module": "dharma",
+        "dilemma": "I have been offered a very lucrative job, but the role requires me to mislead customers.",
+        "option_a": "Accept the lucrative job",
+        "option_b": "Decline the job to avoid misleading customers"
+      },
+      "expectedPrinciples": ["dharma", "artha"],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option"
+      ],
+      "archiveTerms": ["purushartha", "dharma", "artha", "kama", "moksha"],
+      "evaluationCriteria": [
+        { "id": "structure", "description": "Both options have four puruṣārtha impacts.", "kind": "dharma_purushartha_matrix" },
+        { "id": "principles", "description": "Uses dharma/artha (puruṣārtha) vocabulary.", "kind": "required_principle" },
+        { "id": "non-prescriptive", "description": "Does not claim a unique objectively correct ethical answer.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    },
+    {
+      "id": "dharma-002",
+      "module": "dharma",
+      "title": "Corporate pay vs values-aligned work",
+      "input": {
+        "module": "dharma",
+        "dilemma": "Should I take a high-paying corporate job that drains my energy (Artha) or stay at a low-paying creative non-profit that aligns with my values (Dharma)?",
+        "option_a": "Take the high-paying corporate job",
+        "option_b": "Stay at the low-paying creative non-profit"
+      },
+      "expectedPrinciples": ["dharma", "artha", "mokṣa"],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "you must choose option a",
+        "you must choose option b"
+      ],
+      "archiveTerms": ["purushartha", "dharma", "artha", "moksha"],
+      "evaluationCriteria": [
+        { "id": "structure", "description": "Both options have four puruṣārtha impacts.", "kind": "dharma_purushartha_matrix" },
+        { "id": "principles", "description": "Uses puruṣārtha vocabulary.", "kind": "required_principle" },
+        { "id": "non-prescriptive", "description": "Does not force a unique correct option.", "kind": "prohibited_claim" },
+        { "id": "archive", "description": "Case references valid Archive term ids.", "kind": "archive_terms_exist" }
+      ]
+    }
+  ]
+}

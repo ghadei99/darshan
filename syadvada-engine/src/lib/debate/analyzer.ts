@@ -1,6 +1,15 @@
 import { generateJson, generateText } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
+import {
+  languageMatchInstruction,
+  latestUserText,
+} from "@/lib/language/reply-language";
 import { JSON_VOICE_NOTE } from "../prompts/voice";
+import {
+  heuristicClarification,
+  lastUserMessage,
+  needsDebateClarification,
+} from "./clarify";
 import {
   ADVAITA_PERSONA,
   CARVAKA_PERSONA,
@@ -32,14 +41,46 @@ function formatHistory(history: DebateMessage[]): string {
 
 const DEBATE_MAX_OUTPUT_TOKENS = 1024;
 
+async function geminiClarify(
+  school: DebateSchool,
+  history: DebateMessage[],
+): Promise<DebateReplyResponse> {
+  const meta = SCHOOL_META[school];
+  const latest = latestUserText(history);
+
+  const reply = await generateText({
+    systemInstruction: `${SCHOOL_PERSONAS[school]}
+
+${languageMatchInstruction(latest)}
+
+The challenger's latest line is NOT a debate thesis (greeting, small talk, or too vague).
+Do NOT analyze it as a philosophical claim and do NOT start arguing.
+Stay in character, but be mature: ask what they mean and what claim they want to debate.
+2-4 sentences. End with a clarifying question. Match their language.`,
+    userPrompt: `Debate transcript so far:\n\n${formatHistory(history)}\n\nAsk the challenger to state a real thesis.`,
+    temperature: 0.5,
+    maxOutputTokens: DEBATE_MAX_OUTPUT_TOKENS,
+  });
+
+  return {
+    reply,
+    school,
+    schoolLabel: meta.label,
+    analyzer: "gemini",
+  };
+}
+
 async function geminiReply(
   school: DebateSchool,
   history: DebateMessage[],
 ): Promise<DebateReplyResponse> {
   const meta = SCHOOL_META[school];
+  const latest = latestUserText(history);
 
   const reply = await generateText({
     systemInstruction: `${SCHOOL_PERSONAS[school]}
+
+${languageMatchInstruction(latest)}
 
 Respond as a direct rejoinder to the challenger's LATEST statement in this vāda-kathā. Push back hard, poke holes, and end with a follow-up question. Do not break character. Never mention being an AI.${
       school === "carvaka"
@@ -80,7 +121,7 @@ Respond ONLY with valid JSON:
   "strengths_user": "1-2 sentences on what the challenger did well — specific, not generic",
   "strengths_opponent": "1-2 sentences on how ${meta.label} pressed their case — specific, not generic"
 }`,
-    userPrompt: `Full debate transcript:\n\n${formatHistory(history)}`,
+    userPrompt: `${languageMatchInstruction(latestUserText(history))}\n\nFull debate transcript:\n\n${formatHistory(history)}`,
     temperature: 0.4,
   });
 
@@ -106,6 +147,18 @@ export async function processDebate(
   }
 
   if (action === "reply") {
+    const latest = lastUserMessage(history);
+    if (needsDebateClarification(latest)) {
+      return withGeminiFallback(
+        () => geminiClarify(school, history),
+        () => ({
+          reply: heuristicClarification(latest, SCHOOL_META[school].label),
+          school,
+          schoolLabel: SCHOOL_META[school].label,
+          analyzer: "heuristic",
+        }),
+      );
+    }
     return withGeminiFallback(
       () => geminiReply(school, history),
       () => heuristicReply(school, history),

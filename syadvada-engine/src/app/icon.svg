@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="darshana-gold" x1="8" y1="8" x2="56" y2="56">
+      <stop offset="0%" stop-color="#e8b84a" />
+      <stop offset="50%" stop-color="#c17f24" />
+      <stop offset="100%" stop-color="#a86b1a" />
+    </linearGradient>
+    <linearGradient id="darshana-sky" x1="32" y1="4" x2="32" y2="60">
+      <stop offset="0%" stop-color="#7eb8d4" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#c17f24" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="28" stroke="url(#darshana-gold)" stroke-width="0.75" stroke-dasharray="4 6" opacity="0.5" />
+  <circle cx="60" cy="32" r="1.5" fill="#c17f24" opacity="0.6" />
+  <circle cx="51.8" cy="51.8" r="1.5" fill="#c17f24" opacity="0.6" />
+  <circle cx="32" cy="60" r="1.5" fill="#c17f24" opacity="0.6" />
+  <circle cx="12.2" cy="51.8" r="1.5" fill="#c17f24" opacity="0.6" />
+  <circle cx="4" cy="32" r="1.5" fill="#c17f24" opacity="0.6" />
+  <circle cx="12.2" cy="12.2" r="1.5" fill="#c17f24" opacity="0.6" />
+  <circle cx="32" cy="4" r="1.5" fill="#c17f24" opacity="0.6" />
+  <circle cx="51.8" cy="12.2" r="1.5" fill="#c17f24" opacity="0.6" />
+  <line x1="40" y1="32" x2="52" y2="32" stroke="url(#darshana-gold)" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+  <line x1="36" y1="38.93" x2="42" y2="49.32" stroke="url(#darshana-gold)" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+  <line x1="28" y1="38.93" x2="22" y2="49.32" stroke="url(#darshana-gold)" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+  <line x1="24" y1="32" x2="12" y2="32" stroke="url(#darshana-gold)" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+  <line x1="28" y1="25.07" x2="22" y2="14.68" stroke="url(#darshana-gold)" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+  <line x1="36" y1="25.07" x2="42" y2="14.68" stroke="url(#darshana-gold)" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+  <circle cx="32" cy="32" r="10" fill="url(#darshana-sky)" opacity="0.35" />
+  <circle cx="32" cy="32" r="6" stroke="url(#darshana-gold)" stroke-width="1.25" fill="none" />
+  <circle cx="32" cy="32" r="2.5" fill="#c17f24" opacity="0.85" />
+  <line x1="32" y1="14" x2="32" y2="22" stroke="#c17f24" stroke-width="1" opacity="0.4" />
+  <line x1="32" y1="42" x2="32" y2="50" stroke="#c17f24" stroke-width="1" opacity="0.4" />
+  <line x1="14" y1="32" x2="22" y2="32" stroke="#c17f24" stroke-width="1" opacity="0.4" />
+  <line x1="42" y1="32" x2="50" y2="32" stroke="#c17f24" stroke-width="1" opacity="0.4" />
+</svg>

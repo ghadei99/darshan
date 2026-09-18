@@ -1,5 +1,6 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
+import { languageMatchInstruction } from "@/lib/language/reply-language";
 import { JSON_VOICE_NOTE } from "../prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import type {
@@ -90,7 +91,7 @@ function normalizeResponse(
 async function geminiAnalyze(journal: string): Promise<YogaAnalyzeResponse> {
   const data = await generateJson<Partial<YogaAnalyzeResponse>>({
     systemInstruction: YOGA_SYSTEM_PROMPT,
-    userPrompt: `Analyze this emotional journal entry:\n\n${journal}`,
+    userPrompt: `${languageMatchInstruction(journal)}\n\nAnalyze this emotional journal entry:\n\n${journal}`,
     temperature: 0.4,
   });
 

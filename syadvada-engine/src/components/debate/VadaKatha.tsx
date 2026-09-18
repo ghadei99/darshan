@@ -175,9 +175,10 @@ export function VadaKatha() {
           Vāda-Katha
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base text-muted">
-          Enter the arena of classical Indian debate. Present your thesis and
-          face a rigorous philosophical opponent from the darśana of your
-          choosing.
+          Enter the arena of classical Indian debate. Present a real thesis —
+          greetings and small talk will be met with a clarifying question, not
+          an argument. You can write in Hindi, Hinglish, Odia, or English; the
+          opponent will reply in the same language.
         </p>
         <p className="mt-2 font-mono text-xs text-subtle">
           परिषद् · वितर्क · निग्रहस्थान
@@ -295,7 +296,7 @@ export function VadaKatha() {
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) sendMessage();
             }}
-            placeholder="State your thesis boldly — the arena awaits…"
+            placeholder="State a claim to debate (not 'how are you') — Hindi, Hinglish, Odia, or English…"
             className="w-full resize-y rounded-xl border border-border bg-input px-4 py-3 font-mono text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-accent/25 min-h-[120px]"
             disabled={loading}
           />

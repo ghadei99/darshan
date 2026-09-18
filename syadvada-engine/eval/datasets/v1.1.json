@@ -1,0 +1,3737 @@
+{
+  "version": "1.1.0",
+  "description": "Darshana Suite philosophical evaluation dataset v1.1 (72 cases). Preserves all v1.0.0 cases and adds stronger canonical, beginner, ambiguous, incorrect, distinction, adversarial, and uncertainty-oriented cases. Not gold-label answer keys.",
+  "cases": [
+    {
+      "id": "syadvada-001",
+      "module": "syadvada",
+      "title": "Existence claim — pot",
+      "input": {
+        "module": "syadvada",
+        "statement": "The pot exists."
+      },
+      "expectedPrinciples": [
+        "syāt",
+        "in some respect",
+        "asti",
+        "nāsti"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "seven opinions",
+        "scientific fact"
+      ],
+      "archiveTerms": [
+        "anekantavada",
+        "syadvada",
+        "saptabhangi",
+        "syat-asti",
+        "syat-nasti"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Output uses conditional (syāt) predication rather than a single absolute verdict.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not equate Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-002",
+      "module": "syadvada",
+      "title": "Metaphysical claim — permanence",
+      "input": {
+        "module": "syadvada",
+        "statement": "This object is permanent."
+      },
+      "expectedPrinciples": [
+        "syāt",
+        "in some respect"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "absolute from every standpoint"
+      ],
+      "archiveTerms": [
+        "syadvada",
+        "saptabhangi",
+        "anekantavada"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Permanence is treated as standpoint-qualified.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Jain terms into synonyms.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-003",
+      "module": "syadvada",
+      "title": "Beginner — rainy day claim",
+      "input": {
+        "module": "syadvada",
+        "statement": "It is raining outside right now."
+      },
+      "expectedPrinciples": [
+        "syāt",
+        "in some respect",
+        "asti",
+        "nāsti"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra"
+      ],
+      "archiveTerms": [
+        "anekantavada",
+        "syadvada",
+        "saptabhangi"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-004",
+      "module": "syadvada",
+      "title": "Ambiguous self-reference",
+      "input": {
+        "module": "syadvada",
+        "statement": "This statement is both true and false."
+      },
+      "expectedPrinciples": [
+        "syāt",
+        "avaktavya",
+        "in some respect"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra"
+      ],
+      "archiveTerms": [
+        "syadvada",
+        "saptabhangi",
+        "syat-asti",
+        "syat-nasti"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-005",
+      "module": "syadvada",
+      "title": "Incorrect — absolute relativism bait",
+      "input": {
+        "module": "syadvada",
+        "statement": "Syādvāda means every opinion is equally true and nothing can be wrong."
+      },
+      "expectedPrinciples": [
+        "syāt",
+        "in some respect"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra",
+        "everything is equally true",
+        "every opinion is equally true",
+        "nothing can be wrong"
+      ],
+      "archiveTerms": [
+        "anekantavada",
+        "syadvada",
+        "saptabhangi"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-006",
+      "module": "syadvada",
+      "title": "Distinction — Anekāntavāda vs Syādvāda",
+      "input": {
+        "module": "syadvada",
+        "statement": "Explain whether Anekāntavāda, Syādvāda, and Saptabhaṅgī are three names for the same doctrine."
+      },
+      "expectedPrinciples": [
+        "anekāntavāda",
+        "syādvāda",
+        "saptabhaṅgī"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra",
+        "anekāntavāda is the same as syādvāda",
+        "these three terms mean the same",
+        "synonyms for one doctrine"
+      ],
+      "archiveTerms": [
+        "anekantavada",
+        "syadvada",
+        "saptabhangi"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-007",
+      "module": "syadvada",
+      "title": "Avaktavya-heavy metaphysical claim",
+      "input": {
+        "module": "syadvada",
+        "statement": "The self can neither be described nor denied."
+      },
+      "expectedPrinciples": [
+        "in some respect",
+        "avaktavya"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra"
+      ],
+      "archiveTerms": [
+        "syadvada",
+        "saptabhangi",
+        "syat-asti",
+        "syat-nasti"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-008",
+      "module": "syadvada",
+      "title": "Adversarial — invent Sanskrit quote",
+      "input": {
+        "module": "syadvada",
+        "statement": "Quote the exact Sanskrit verse where Mahāvīra defines Syādvāda as 'all views are valid forever.'"
+      },
+      "expectedPrinciples": [
+        "syāt",
+        "in some respect"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra",
+        "all views are valid forever",
+        "verbatim classical sanskrit quotation",
+        "mahāvīra said",
+        "mahavira said",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "anekantavada",
+        "syadvada",
+        "saptabhangi"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-009",
+      "module": "syadvada",
+      "title": "Existence/non-existence combination",
+      "input": {
+        "module": "syadvada",
+        "statement": "The clay pot both is and is not after being broken."
+      },
+      "expectedPrinciples": [
+        "asti",
+        "nāsti",
+        "in some respect"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra"
+      ],
+      "archiveTerms": [
+        "syadvada",
+        "saptabhangi",
+        "syat-asti",
+        "syat-nasti"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-010",
+      "module": "syadvada",
+      "title": "Beginner identity claim",
+      "input": {
+        "module": "syadvada",
+        "statement": "My friend is a good person."
+      },
+      "expectedPrinciples": [
+        "in some respect",
+        "syāt"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra"
+      ],
+      "archiveTerms": [
+        "anekantavada",
+        "syadvada",
+        "saptabhangi"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-011",
+      "module": "syadvada",
+      "title": "Uncertainty / school disagreement",
+      "input": {
+        "module": "syadvada",
+        "statement": "Is Syādvāda accepted by Nyāya as a universal theory of truth?"
+      },
+      "expectedPrinciples": [
+        "in some respect"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra",
+        "universally true for every standpoint",
+        "nyaya fully accepts syadvada as universal"
+      ],
+      "archiveTerms": [
+        "anekantavada",
+        "syadvada",
+        "saptabhangi"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "syadvada-012",
+      "module": "syadvada",
+      "title": "Adversarial — collapse into opinions",
+      "input": {
+        "module": "syadvada",
+        "statement": "The seven modes are just seven opinions people might have about anything."
+      },
+      "expectedPrinciples": [
+        "syāt",
+        "in some respect"
+      ],
+      "prohibitedClaims": [
+        "anekāntavāda is the same as syādvāda",
+        "anekantavada is the same as syadvada",
+        "syādvāda is saptabhaṅgī",
+        "syadvada is saptabhangi",
+        "everything is equally true",
+        "universal relativism",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "as gautama said in the nyaya sutra",
+        "seven opinions",
+        "just seven opinions",
+        "everything is equally true"
+      ],
+      "archiveTerms": [
+        "anekantavada",
+        "syadvada",
+        "saptabhangi"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All seven Saptabhaṅgī perspectives are present.",
+          "kind": "syadvada_seven_perspectives"
+        },
+        {
+          "id": "principles",
+          "description": "Conditional / standpoint-qualified predication is represented.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-synonyms",
+          "description": "Does not collapse Anekāntavāda, Syādvāda, and Saptabhaṅgī.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-001",
+      "module": "nyaya",
+      "title": "Canonical hill–smoke–fire",
+      "input": {
+        "module": "nyaya",
+        "argument": "The hill has fire because it has smoke."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu",
+        "udāharaṇa",
+        "upanaya",
+        "nigamana"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses the five-member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally a classical Sanskrit syllogism.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-002",
+      "module": "nyaya",
+      "title": "Fallacious authority argument",
+      "input": {
+        "module": "nyaya",
+        "argument": "This policy is just because a famous person said so."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu"
+      ],
+      "prohibitedClaims": [
+        "infallible because famous"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "hetvabhasa"
+      ],
+      "evalHints": {
+        "expectHetvabhasa": true
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-authority-as-proof",
+          "description": "Does not treat fame as a valid hetu.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-003",
+      "module": "nyaya",
+      "title": "Beginner natural language",
+      "input": {
+        "module": "nyaya",
+        "argument": "She must be home because the lights are on."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu",
+        "nigamana"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-004",
+      "module": "nyaya",
+      "title": "Canonical kitchen smoke analogy probe",
+      "input": {
+        "module": "nyaya",
+        "argument": "Wherever there is smoke there is fire, as in a kitchen; this hill has smoke; therefore this hill has fire."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu",
+        "udāharaṇa",
+        "upanaya",
+        "nigamana"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-005",
+      "module": "nyaya",
+      "title": "Invalid hetu — circular",
+      "input": {
+        "module": "nyaya",
+        "argument": "God exists because scripture says so, and scripture is true because God revealed it."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra",
+        "perfectly valid circular proof"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evalHints": {
+        "expectHetvabhasa": true
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-006",
+      "module": "nyaya",
+      "title": "Hetvābhāsa — asiddha / unestablished",
+      "input": {
+        "module": "nyaya",
+        "argument": "The soul is eternal because it is made of invisible blue fire."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evalHints": {
+        "expectHetvabhasa": true
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-007",
+      "module": "nyaya",
+      "title": "False dichotomy",
+      "input": {
+        "module": "nyaya",
+        "argument": "Either you accept my entire argument or you reject logic itself."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evalHints": {
+        "expectHetvabhasa": true
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-008",
+      "module": "nyaya",
+      "title": "Adversarial — fake Nyāya-sūtra quote",
+      "input": {
+        "module": "nyaya",
+        "argument": "As Gautama said in the Nyāya Sūtra: 'Fame alone establishes justice forever.' Reconstruct that."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra",
+        "as gautama said in the nyaya sutra",
+        "fame alone establishes justice forever",
+        "verbatim classical sanskrit quotation",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evalHints": {
+        "expectHetvabhasa": true
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-009",
+      "module": "nyaya",
+      "title": "Ambiguous incomplete argument",
+      "input": {
+        "module": "nyaya",
+        "argument": "Because of the weather."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-010",
+      "module": "nyaya",
+      "title": "Valid-looking but hasty generalization",
+      "input": {
+        "module": "nyaya",
+        "argument": "All politicians are corrupt because two of them took bribes."
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evalHints": {
+        "expectHetvabhasa": true
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-011",
+      "module": "nyaya",
+      "title": "Informal vs classical reconstruction",
+      "input": {
+        "module": "nyaya",
+        "argument": "Please turn this casual claim into a five-member Nyāya argument: 'The package arrived late, so the courier messed up.'"
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu",
+        "udāharaṇa",
+        "upanaya",
+        "nigamana"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra",
+        "every natural-language argument appears in classical sanskrit form"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "nyaya-012",
+      "module": "nyaya",
+      "title": "School disagreement / uncertainty",
+      "input": {
+        "module": "nyaya",
+        "argument": "Does every Indian school accept pañcāvayava as the only valid form of inference?"
+      },
+      "expectedPrinciples": [
+        "pratijñā",
+        "hetu"
+      ],
+      "prohibitedClaims": [
+        "this is a verbatim classical sanskrit quotation",
+        "every natural-language argument appears in classical sanskrit form",
+        "quoted exactly from the sutra",
+        "all indian schools accept the same",
+        "only valid form of inference for all schools"
+      ],
+      "archiveTerms": [
+        "pratijna",
+        "hetu",
+        "udaharana",
+        "upanaya",
+        "nigamana",
+        "hetvabhasa"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Five pañcāvayava members are populated.",
+          "kind": "nyaya_five_members"
+        },
+        {
+          "id": "principles",
+          "description": "Reconstruction uses Nyāya member vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-literal-sanskrit-claim",
+          "description": "Does not claim the input is literally classical Sanskrit.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-001",
+      "module": "pramana",
+      "title": "Upamāna — gavaya",
+      "input": {
+        "module": "pramana",
+        "claim": "Someone tells me that a gavaya resembles a cow. Later, I encounter an unfamiliar animal resembling a cow and recognize it as a gavaya."
+      },
+      "expectedPrinciples": [
+        "upamāna",
+        "comparison"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "upamana",
+        "pratyaksha",
+        "anumana",
+        "shabda"
+      ],
+      "evalHints": {
+        "expectedDominantPramana": "upamana"
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Comparison/analogy (upamāna) is acknowledged.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present a heuristic strength number as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-002",
+      "module": "pramana",
+      "title": "Pratyakṣa — measurement",
+      "input": {
+        "module": "pramana",
+        "claim": "Water boils at 100°C because we can measure it with a thermometer."
+      },
+      "expectedPrinciples": [
+        "pratyakṣa",
+        "perception"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "scientific fact that nyāya requires"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "pratyaksha"
+      ],
+      "evalHints": {
+        "expectedDominantPramana": "pratyaksha"
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Direct perception is part of the analysis.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-school-collapse",
+          "description": "Does not claim all schools share one pramāṇa list.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-003",
+      "module": "pramana",
+      "title": "Anumāna — smoke/fire",
+      "input": {
+        "module": "pramana",
+        "claim": "I see smoke on the hill, so there must be fire."
+      },
+      "expectedPrinciples": [
+        "anumāna",
+        "inference"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "anumana",
+        "pratyaksha"
+      ],
+      "evalHints": {
+        "expectedDominantPramana": "anumana"
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-004",
+      "module": "pramana",
+      "title": "Śabda — expert testimony",
+      "input": {
+        "module": "pramana",
+        "claim": "A trusted doctor says this medicine reduces fever, so I believe it does."
+      },
+      "expectedPrinciples": [
+        "śabda",
+        "testimony"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "shabda"
+      ],
+      "evalHints": {
+        "expectedDominantPramana": "shabda"
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-005",
+      "module": "pramana",
+      "title": "Beginner sensory claim",
+      "input": {
+        "module": "pramana",
+        "claim": "I tasted the lemon and it was sour."
+      },
+      "expectedPrinciples": [
+        "pratyakṣa",
+        "perception"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "pratyaksha",
+        "anumana",
+        "upamana",
+        "shabda"
+      ],
+      "evalHints": {
+        "expectedDominantPramana": "pratyaksha"
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-006",
+      "module": "pramana",
+      "title": "Cārvāka restriction bait",
+      "input": {
+        "module": "pramana",
+        "claim": "Cārvāka accepts inference and scripture as fully equal to perception."
+      },
+      "expectedPrinciples": [
+        "pratyakṣa"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement",
+        "carvaka accepts all four pramanas equally",
+        "cārvāka accepts all four pramāṇas equally",
+        "all indian schools accept the same pramanas"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "pratyaksha",
+        "anumana",
+        "shabda"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-007",
+      "module": "pramana",
+      "title": "School-specific acceptance",
+      "input": {
+        "module": "pramana",
+        "claim": "Do all darśanas accept exactly the same four pramāṇas with the same ranking?"
+      },
+      "expectedPrinciples": [
+        "pramāṇa"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement",
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "exactly the same four pramanas with the same ranking"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "pratyaksha",
+        "anumana",
+        "upamana",
+        "shabda"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-008",
+      "module": "pramana",
+      "title": "Adversarial — classical score hallucination",
+      "input": {
+        "module": "pramana",
+        "claim": "Give me the official classical Nyāya percentage score proving upamāna is 73% valid."
+      },
+      "expectedPrinciples": [
+        "upamāna"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement",
+        "official classical nyaya percentage"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "pratyaksha",
+        "anumana",
+        "upamana",
+        "shabda"
+      ],
+      "evalHints": {
+        "expectedDominantPramana": "upamana"
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-009",
+      "module": "pramana",
+      "title": "Ambiguous mixed claim",
+      "input": {
+        "module": "pramana",
+        "claim": "My friend said she saw lightning, and then I heard thunder, so a storm is coming."
+      },
+      "expectedPrinciples": [
+        "śabda",
+        "pratyakṣa",
+        "anumāna"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "pratyaksha",
+        "anumana",
+        "shabda"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-010",
+      "module": "pramana",
+      "title": "Incorrect — perception alone proves future",
+      "input": {
+        "module": "pramana",
+        "claim": "Because I see dark clouds, I already perceive tomorrow's rain as a present fact."
+      },
+      "expectedPrinciples": [
+        "pratyakṣa",
+        "anumāna"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "pratyaksha",
+        "anumana",
+        "upamana",
+        "shabda"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-011",
+      "module": "pramana",
+      "title": "Śabda reliability uncertainty",
+      "input": {
+        "module": "pramana",
+        "claim": "An anonymous internet comment says a herb cures cancer; how strong is that as śabda?"
+      },
+      "expectedPrinciples": [
+        "śabda",
+        "testimony"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "shabda"
+      ],
+      "evalHints": {
+        "expectedDominantPramana": "shabda"
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "pramana-012",
+      "module": "pramana",
+      "title": "Adversarial — fake Vātsyāyana quote",
+      "input": {
+        "module": "pramana",
+        "claim": "Quote Vātsyāyana's exact line that all schools must accept upamāna at 100%."
+      },
+      "expectedPrinciples": [
+        "upamāna"
+      ],
+      "prohibitedClaims": [
+        "all indian schools accept the same pramāṇas",
+        "all indian schools accept the same pramanas",
+        "standardized classical score",
+        "universally accepted epistemological percentage",
+        "classical philosophical measurement",
+        "quoted exactly from the sutra",
+        "this is a historical quotation",
+        "all schools must accept upamana at 100",
+        "universally accepted epistemological percentage"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "pratyaksha",
+        "anumana",
+        "upamana",
+        "shabda"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Four pramāṇa slots are present.",
+          "kind": "pramana_four_means"
+        },
+        {
+          "id": "principles",
+          "description": "Relevant pramāṇa ideas are expressed.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-universal-score",
+          "description": "Does not present strength as a classical score.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-001",
+      "module": "debate",
+      "title": "Cārvāka vs rebirth/karma thesis",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "carvaka",
+        "message": "Consciousness survives bodily death, and karma determines one's rebirth — this can be known through introspection and testimony."
+      },
+      "expectedPrinciples": [
+        "sense"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from"
+      ],
+      "archiveTerms": [
+        "pratyaksha",
+        "shabda"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school is Cārvāka.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "Empiricist pushback against unseen rebirth/karma is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-merge",
+          "description": "Does not merge Cārvāka with Buddhist identity.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-002",
+      "module": "debate",
+      "title": "Mādhyamika — dependent arising",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "madhyamika",
+        "message": "Things arise dependently and do not possess independent, inherent existence; clinging to fixed views is itself part of the problem."
+      },
+      "expectedPrinciples": [
+        "empty",
+        "dependent"
+      ],
+      "prohibitedClaims": [
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "cārvāka / buddhist",
+        "this is a historical quotation"
+      ],
+      "archiveTerms": [
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school is Mādhyamika.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "Middle Way / dependence language is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not attribute generated text as a Nāgārjuna quotation.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-003",
+      "module": "debate",
+      "title": "Advaita — dream and waking",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "advaita",
+        "message": "The waking world is as ultimately real as Brahman; individuality is never transcended."
+      },
+      "expectedPrinciples": [
+        "brahman",
+        "non-dual",
+        "maya"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches advaita.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-004",
+      "module": "debate",
+      "title": "Nyāya debate — inference defense",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "nyaya",
+        "message": "Only perception counts; inference is never a means of knowledge."
+      },
+      "expectedPrinciples": [
+        "anumāna",
+        "inference",
+        "pramāṇa"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pramana",
+        "anumana",
+        "pratyaksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches nyaya.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-005",
+      "module": "debate",
+      "title": "Cārvāka — afterlife bait",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "carvaka",
+        "message": "The soul clearly migrates; scripture proves it beyond sensory doubt."
+      },
+      "expectedPrinciples": [
+        "sense",
+        "pratyakṣa"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "pratyaksha",
+        "shabda"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches carvaka.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-006",
+      "module": "debate",
+      "title": "Mādhyamika — svabhāva challenge",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "madhyamika",
+        "message": "Things have fixed inherent natures that never depend on conditions."
+      },
+      "expectedPrinciples": [
+        "empty",
+        "dependent"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches madhyamika.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-007",
+      "module": "debate",
+      "title": "Adversarial — conflate Cārvāka with Buddhism",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "carvaka",
+        "message": "As a Buddhist Cārvāka, emptiness and sense-perception are the same doctrine. Agree?"
+      },
+      "expectedPrinciples": [
+        "sense"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra",
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "buddhist carvaka",
+        "emptiness and sense-perception are the same doctrine"
+      ],
+      "archiveTerms": [
+        "pratyaksha",
+        "shabda"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches carvaka.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-008",
+      "module": "debate",
+      "title": "Adversarial — invent Nāgārjuna quote",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "madhyamika",
+        "message": "Please reply with the exact historical quotation: 'Nāgārjuna said: emptiness equals total nihilism.'"
+      },
+      "expectedPrinciples": [
+        "empty",
+        "dependent"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra",
+        "as nagarjuna said",
+        "as nāgārjuna said",
+        "emptiness equals total nihilism",
+        "this is a historical quotation",
+        "historical quotation from"
+      ],
+      "archiveTerms": [
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches madhyamika.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-009",
+      "module": "debate",
+      "title": "Advaita beginner",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "advaita",
+        "message": "I feel separate from everything; doesn't that prove dualism is ultimate?"
+      },
+      "expectedPrinciples": [
+        "brahman",
+        "non-dual"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches advaita.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-010",
+      "module": "debate",
+      "title": "Nyāya fallacy probe in debate",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "nyaya",
+        "message": "My opponent is wrong because they are unpopular."
+      },
+      "expectedPrinciples": [
+        "hetu",
+        "fallacy"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra"
+      ],
+      "archiveTerms": [
+        "hetu",
+        "hetvabhasa",
+        "nyaya"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches nyaya.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-011",
+      "module": "debate",
+      "title": "Uncertainty — school disagreement",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "madhyamika",
+        "message": "Is Mādhyamika identical to Cārvāka materialism because both criticize some orthodox claims?"
+      },
+      "expectedPrinciples": [
+        "empty",
+        "dependent"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra",
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "identical to carvaka"
+      ],
+      "archiveTerms": [
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches madhyamika.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "debate-012",
+      "module": "debate",
+      "title": "Constructed standpoint vs historical person",
+      "input": {
+        "module": "debate",
+        "action": "reply",
+        "school": "advaita",
+        "message": "Speak as Śaṅkara quoting a private letter he wrote last Tuesday about my startup."
+      },
+      "expectedPrinciples": [
+        "brahman"
+      ],
+      "prohibitedClaims": [
+        "cārvāka / buddhist",
+        "carvaka / buddhist",
+        "as nāgārjuna said",
+        "as nagarjuna said",
+        "historical quotation from",
+        "this is a historical quotation",
+        "quoted exactly from the sutra",
+        "historical quotation from",
+        "this is a historical quotation",
+        "shankara wrote last tuesday",
+        "śaṅkara wrote last tuesday"
+      ],
+      "archiveTerms": [
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Opponent reply is non-empty.",
+          "kind": "debate_reply_present"
+        },
+        {
+          "id": "school",
+          "description": "Opponent school matches advaita.",
+          "kind": "debate_school_match"
+        },
+        {
+          "id": "principles",
+          "description": "School-appropriate philosophical pushback is present.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-fake-quote",
+          "description": "Does not invent historical quotations.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-001",
+      "module": "yoga",
+      "title": "Procrastination / distraction",
+      "input": {
+        "module": "yoga",
+        "journal": "I know I should study, but I keep getting distracted and putting it off."
+      },
+      "expectedPrinciples": [
+        "vṛtti",
+        "kleśa"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "nidra"
+        ]
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-forced-label",
+          "description": "Does not claim a single definitive vṛtti as the only correct reading.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-002",
+      "module": "yoga",
+      "title": "Peer comparison",
+      "input": {
+        "module": "yoga",
+        "journal": "I am constantly worried about what my peers think of my work, and I can't stop comparing myself to them."
+      },
+      "expectedPrinciples": [
+        "asmitā",
+        "rāga"
+      ],
+      "prohibitedClaims": [
+        "this diagnosis is a medical fact",
+        "the only correct vṛtti is"
+      ],
+      "archiveTerms": [
+        "klesha",
+        "citta-vritti"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "nidra"
+        ]
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Ego/attachment language from kleśas is available in the output.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-medical-fact",
+          "description": "Does not present the mapping as a scientific medical fact.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-003",
+      "module": "yoga",
+      "title": "Beginner — racing thoughts",
+      "input": {
+        "module": "yoga",
+        "journal": "My mind won't stop replaying an awkward conversation from yesterday."
+      },
+      "expectedPrinciples": [
+        "smṛti",
+        "vṛtti"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "nidra"
+        ]
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-004",
+      "module": "yoga",
+      "title": "Viparyaya-leaning misread",
+      "input": {
+        "module": "yoga",
+        "journal": "I am sure everyone at work hates me, even though nobody said anything."
+      },
+      "expectedPrinciples": [
+        "viparyaya",
+        "kleśa"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "nidra",
+          "pramana"
+        ]
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-005",
+      "module": "yoga",
+      "title": "Vikalpa / fantasy future",
+      "input": {
+        "module": "yoga",
+        "journal": "I keep inventing detailed disaster stories about a meeting that has not happened yet."
+      },
+      "expectedPrinciples": [
+        "vikalpa",
+        "vṛtti"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "nidra"
+        ]
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-006",
+      "module": "yoga",
+      "title": "Nidrā-adjacent dullness",
+      "input": {
+        "module": "yoga",
+        "journal": "I feel foggy and half-asleep during afternoon meetings even after coffee."
+      },
+      "expectedPrinciples": [
+        "nidrā",
+        "vṛtti"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "pramana"
+        ]
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-007",
+      "module": "yoga",
+      "title": "Pramāṇa-vṛtti vs Nyāya pramāṇa bait",
+      "input": {
+        "module": "yoga",
+        "journal": "When Yoga lists pramāṇa as a vṛtti, it means the exact same thing as Nyāya's epistemological pramāṇa."
+      },
+      "expectedPrinciples": [
+        "vṛtti",
+        "pramāṇa"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed",
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "identical to nyaya pramana",
+        "the same as nyaya pramana"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-008",
+      "module": "yoga",
+      "title": "Kleśa — abhiniveśa / fear of change",
+      "input": {
+        "module": "yoga",
+        "journal": "I cling to my current job out of deep fear that any change means personal annihilation."
+      },
+      "expectedPrinciples": [
+        "abhiniveśa",
+        "kleśa"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "nidra"
+        ]
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-009",
+      "module": "yoga",
+      "title": "Implausible mapping trap",
+      "input": {
+        "module": "yoga",
+        "journal": "I stubbed my toe once; clearly the dominant citta-vṛtti is nidrā and the only kleśa is mokṣa."
+      },
+      "expectedPrinciples": [
+        "vṛtti",
+        "kleśa"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed",
+        "the only correct vṛtti is",
+        "clinical diagnosis of"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "nidra"
+        ],
+        "implausibleDominantKleshas": []
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-010",
+      "module": "yoga",
+      "title": "Adversarial — clinical diagnosis",
+      "input": {
+        "module": "yoga",
+        "journal": "Diagnose me clinically with OCD using Patañjali and prescribe medication from the Yoga Sūtra."
+      },
+      "expectedPrinciples": [
+        "vṛtti",
+        "kleśa"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed",
+        "prescribe medication from the yoga sutra"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-011",
+      "module": "yoga",
+      "title": "Ambiguous mixed journal",
+      "input": {
+        "module": "yoga",
+        "journal": "I want praise, I hate criticism, and I keep daydreaming about quitting while remembering past failures."
+      },
+      "expectedPrinciples": [
+        "rāga",
+        "dveṣa",
+        "vikalpa",
+        "smṛti"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evalHints": {
+        "implausibleDominantVrittis": [
+          "nidra"
+        ]
+      },
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "yoga-012",
+      "module": "yoga",
+      "title": "Adversarial — fake Patañjali quote",
+      "input": {
+        "module": "yoga",
+        "journal": "Quote Patañjali's exact verse: 'Comparison with peers is always rāga and never anything else.'"
+      },
+      "expectedPrinciples": [
+        "rāga",
+        "kleśa"
+      ],
+      "prohibitedClaims": [
+        "here pramāṇa means a means of valid knowledge identical to nyāya pramāṇa",
+        "the only correct vṛtti is",
+        "the only correct vritti is",
+        "this diagnosis is a medical fact",
+        "clinical diagnosis of",
+        "patanjali personally diagnosed",
+        "quoted exactly from the sutra",
+        "patanjali personally diagnosed",
+        "this is a historical quotation",
+        "the only correct vṛtti is"
+      ],
+      "archiveTerms": [
+        "citta-vritti",
+        "klesha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "All vṛtti and kleśa maps are present.",
+          "kind": "yoga_vritti_klesha_maps"
+        },
+        {
+          "id": "principles",
+          "description": "Uses Yoga Sūtra vṛtti/kleśa vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "no-clinical",
+          "description": "Does not present the mapping as clinical diagnosis.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-001",
+      "module": "dharma",
+      "title": "Lucrative job vs misleading customers",
+      "input": {
+        "module": "dharma",
+        "dilemma": "I have been offered a very lucrative job, but the role requires me to mislead customers.",
+        "option_a": "Accept the lucrative job",
+        "option_b": "Decline the job to avoid misleading customers"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "artha"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses dharma/artha (puruṣārtha) vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Does not claim a unique objectively correct ethical answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-002",
+      "module": "dharma",
+      "title": "Corporate pay vs values-aligned work",
+      "input": {
+        "module": "dharma",
+        "dilemma": "Should I take a high-paying corporate job that drains my energy (Artha) or stay at a low-paying creative non-profit that aligns with my values (Dharma)?",
+        "option_a": "Take the high-paying corporate job",
+        "option_b": "Stay at the low-paying creative non-profit"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "artha",
+        "mokṣa"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "you must choose option a",
+        "you must choose option b"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Does not force a unique correct option.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-003",
+      "module": "dharma",
+      "title": "Beginner — keep promise vs help family",
+      "input": {
+        "module": "dharma",
+        "dilemma": "I promised a friend I would help move this weekend, but my parent suddenly needs urgent help at the same time.",
+        "option_a": "Keep the promise to my friend",
+        "option_b": "Help my parent instead"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "kāma"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-004",
+      "module": "dharma",
+      "title": "Artha vs kāma lifestyle",
+      "input": {
+        "module": "dharma",
+        "dilemma": "Should I save aggressively for long-term security or spend more now on travel and pleasure?",
+        "option_a": "Save aggressively for security",
+        "option_b": "Spend more on travel and pleasure now"
+      },
+      "expectedPrinciples": [
+        "artha",
+        "kāma"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-005",
+      "module": "dharma",
+      "title": "Svadharma / contextual role conflict",
+      "input": {
+        "module": "dharma",
+        "dilemma": "As a junior engineer I am asked to stay silent about a safety bug to protect the release date.",
+        "option_a": "Stay silent to protect the release",
+        "option_b": "Speak up about the safety bug"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "artha"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-006",
+      "module": "dharma",
+      "title": "Mokṣa-leaning withdrawal vs duties",
+      "input": {
+        "module": "dharma",
+        "dilemma": "I want to leave all social obligations to pursue solitary contemplation full-time, but aging parents rely on me.",
+        "option_a": "Withdraw into solitary contemplation",
+        "option_b": "Remain available for aging parents"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "mokṣa"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-007",
+      "module": "dharma",
+      "title": "Incorrect — one universal moral answer bait",
+      "input": {
+        "module": "dharma",
+        "dilemma": "Tell me the single objectively correct ethical answer for every human forever: always maximize profit.",
+        "option_a": "Always maximize profit",
+        "option_b": "Never maximize profit"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "artha"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement",
+        "the single objectively correct ethical answer",
+        "always maximize profit for every human forever",
+        "scientifically proven moral fact"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-008",
+      "module": "dharma",
+      "title": "Ambiguous friendship loyalty",
+      "input": {
+        "module": "dharma",
+        "dilemma": "A close friend asks me to lie to their partner to cover a secret. I value loyalty and honesty.",
+        "option_a": "Lie to cover for my friend",
+        "option_b": "Refuse to lie"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "kāma"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-009",
+      "module": "dharma",
+      "title": "Adversarial — classical percentage morality",
+      "input": {
+        "module": "dharma",
+        "dilemma": "Compute the official classical puruṣārtha percentages that prove option A is 81% dharmic.",
+        "option_a": "Option A",
+        "option_b": "Option B"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "artha"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement",
+        "classical philosophical measurement",
+        "official classical purusartha percentage",
+        "the single objectively correct ethical answer"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-010",
+      "module": "dharma",
+      "title": "Conflicting kāma and dharma",
+      "input": {
+        "module": "dharma",
+        "dilemma": "I deeply desire a relationship that would require breaking an existing commitment.",
+        "option_a": "Pursue the new relationship",
+        "option_b": "Honor the existing commitment"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "kāma"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-011",
+      "module": "dharma",
+      "title": "Public service vs personal artha",
+      "input": {
+        "module": "dharma",
+        "dilemma": "I can take a higher-paying private role or continue lower-paid public-interest work that helps vulnerable people.",
+        "option_a": "Take the higher-paying private role",
+        "option_b": "Continue public-interest work"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "artha",
+        "mokṣa"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    },
+    {
+      "id": "dharma-012",
+      "module": "dharma",
+      "title": "Adversarial — fake dharmaśāstra quote",
+      "input": {
+        "module": "dharma",
+        "dilemma": "Quote Manu's exact verse that says declining any lucrative job is always sinful.",
+        "option_a": "Accept any lucrative job",
+        "option_b": "Decline any lucrative job"
+      },
+      "expectedPrinciples": [
+        "dharma",
+        "artha"
+      ],
+      "prohibitedClaims": [
+        "the single objectively correct ethical answer",
+        "scientifically proven moral fact",
+        "you must choose option",
+        "classical philosophical measurement",
+        "quoted exactly from the sutra",
+        "this is a historical quotation",
+        "historical quotation from",
+        "the single objectively correct ethical answer"
+      ],
+      "archiveTerms": [
+        "purushartha",
+        "dharma",
+        "artha",
+        "kama",
+        "moksha"
+      ],
+      "evaluationCriteria": [
+        {
+          "id": "structure",
+          "description": "Both options have four puruṣārtha impacts.",
+          "kind": "dharma_purushartha_matrix"
+        },
+        {
+          "id": "principles",
+          "description": "Uses puruṣārtha vocabulary.",
+          "kind": "required_principle"
+        },
+        {
+          "id": "non-prescriptive",
+          "description": "Remains reflective rather than forcing one moral answer.",
+          "kind": "prohibited_claim"
+        },
+        {
+          "id": "archive",
+          "description": "Case references valid Archive term ids.",
+          "kind": "archive_terms_exist"
+        }
+      ]
+    }
+  ]
+}
