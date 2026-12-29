@@ -30,6 +30,8 @@ export interface GroqErrorDetails {
   reachedGroq: boolean;
   model?: string;
   rateLimit?: GroqRateLimitMetadata;
+  inputTokens?: number;
+  outputTokens?: number;
 }
 
 const SECRET_PATTERNS: RegExp[] = [

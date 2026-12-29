@@ -1,10 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { generateJson } from "../src/lib/ai/generate";
 import { withAITelemetry, type AIAttempt } from "../src/lib/ai/telemetry";
 import type { ReasoningEffort } from "../src/lib/ai/gemini/types";
-import { validateEvaluatorOutput, validateRoundModelOutput } from "../src/lib/debate/schema";
-import type { DebateMessage } from "../src/lib/debate/types";
+import { processDebate } from "../src/lib/debate/analyzer";
+import type { DebateMessage, DebateSchool } from "../src/lib/debate/types";
 
 const MANUAL_FIXTURE: DebateMessage[] = [
   {
@@ -53,6 +52,14 @@ const MANUAL_FIXTURE: DebateMessage[] = [
   },
 ];
 
+const ADVAITA_FIXTURE: DebateMessage[] = [
+  { role: "user", content: "I argue from Rāmānuja: how can self-luminous Brahman be ignorant?" },
+  { role: "opponent", content: "Śaṅkara diagnoses a mistaken identification in ordinary experience; later Advaitins disagree over the ultimate locus." },
+  { role: "user", content: "If ignorance is in the individual, is that individual already constituted by ignorance?" },
+  { role: "opponent", content: "The empirical knower can be described as mistaken, but that practical description does not settle the circularity challenge." },
+  { role: "user", content: "What can you concede here without giving up nonduality?" },
+];
+
 interface BenchmarkRow {
   effort: ReasoningEffort;
   caseId: string;
@@ -67,62 +74,37 @@ interface BenchmarkRow {
   error?: string;
 }
 
-async function runCase(effort: ReasoningEffort): Promise<BenchmarkRow> {
-  const transcript = MANUAL_FIXTURE.map(
-    (m, i) => `[Turn ${i + 1} | ${m.role === "user" ? "Challenger" : "Cārvāka"}]: ${m.content}`,
-  ).join("\n\n");
-
+async function runCase(effort: ReasoningEffort, caseId: string, school: DebateSchool, history: DebateMessage[]): Promise<BenchmarkRow> {
   const start = performance.now();
   let attempts: AIAttempt[] = [];
   try {
-    const wrapped = await withAITelemetry(() =>
-      generateJson<unknown>({
-        systemInstruction:
-          "Return JSON with { reply, semanticUpdate: { centralQuestion, challengerThesis, philosopherThesis, phase, ledgerEntries, statusUpdates, admissions, revisions, contradictions, semanticRepetition, resolvedIssues, remainingDisagreements, progress } }.",
-        userPrompt: `Transcript:\n${transcript}\nRespond as Cārvāka (Turn 12) and extract semanticUpdate.`,
-        temperature: 0.4,
-        maxOutputTokens: 1600,
-        reasoningEffort: effort,
-      }),
-    );
+    const wrapped = await withAITelemetry(async () => {
+      try { return { value: await processDebate("reply", school, history, undefined, effort) }; }
+      catch (error) { return { error }; }
+    });
     attempts = wrapped.attempts;
-    const validated = validateRoundModelOutput(wrapped.result, 12);
-    const evalOut = validateEvaluatorOutput(
-      {
-        summary: validated.semanticUpdate.progress.reason,
-        verdict: validated.semanticUpdate.remainingDisagreements[0] ?? "Unresolved",
-        original_question: validated.semanticUpdate.centralQuestion || "Can inference yield knowledge?",
-        positions: {
-          challenger: validated.semanticUpdate.challengerThesis || "Inference is valid.",
-          philosopher: validated.semanticUpdate.philosopherThesis || "Inference needs sensory check.",
-        },
-        concessions: validated.semanticUpdate.admissions
-          .filter((a) => a.kind === "concession")
-          .map((a) => `Turn ${a.turn}: ${a.text}`),
-        contradictions: validated.semanticUpdate.contradictions.map(
-          (c) => `Turn ${c.earlierTurn} vs Turn ${c.laterTurn}: ${c.explanation}`,
-        ),
-      },
-      12,
-    );
+    if ("error" in wrapped.result) throw wrapped.result.error;
+    const result = wrapped.result.value;
+    if (!("reply" in result) || result.analyzer !== "groq") {
+      throw new Error("Semantic reply unavailable; heuristic fallback returned");
+    }
 
     return {
       effort,
-      caseId: "manual-nyaya-carvaka-turn12",
+      caseId,
       latencyMs: Math.round(performance.now() - start),
       inputTokens: attempts.reduce((n, a) => n + (a.inputTokens ?? 0), 0),
       outputTokens: attempts.reduce((n, a) => n + (a.outputTokens ?? 0), 0),
       truncated: attempts.some((a) => a.reason === "invalid_response"),
       rateLimited: attempts.some((a) => a.reason === "rate_limited"),
-      contradictionDetected: evalOut.contradictions.length > 0,
-      concessionDetected:
-        validated.semanticUpdate.admissions.length > 0 || evalOut.concessions.length > 0,
-      replyWords: validated.reply.split(/\s+/).filter(Boolean).length,
+      contradictionDetected: (result.state?.semanticContradictions.length ?? 0) > 0,
+      concessionDetected: (result.state?.admissions.some((a) => a.kind === "concession") ?? false),
+      replyWords: result.reply.split(/\s+/).filter(Boolean).length,
     };
   } catch (error) {
     return {
       effort,
-      caseId: "manual-nyaya-carvaka-turn12",
+      caseId,
       latencyMs: Math.round(performance.now() - start),
       inputTokens: attempts.reduce((n, a) => n + (a.inputTokens ?? 0), 0),
       outputTokens: attempts.reduce((n, a) => n + (a.outputTokens ?? 0), 0),
@@ -144,8 +126,13 @@ async function main() {
   process.env.AI_PROVIDER = "groq";
 
   const results: BenchmarkRow[] = [];
-  for (const effort of ["low", "medium"] as const) {
-    results.push(await runCase(effort));
+  for (const [caseId, school, history] of [
+    ["manual-nyaya-carvaka-turn12", "carvaka", MANUAL_FIXTURE],
+    ["advaita-locus-turn6", "advaita", ADVAITA_FIXTURE],
+  ] as const) {
+    for (const effort of ["low", "medium"] as const) {
+      results.push(await runCase(effort, caseId, school, history));
+    }
   }
 
   const outDir = join(process.cwd(), "eval", "reports");

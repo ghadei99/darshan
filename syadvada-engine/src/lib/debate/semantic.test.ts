@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
+import { NextRequest } from "next/server";
+import { POST } from "@/app/api/debate/route";
 import { setGroqFetchForTests } from "@/lib/ai/groq/impl";
 import { processDebate } from "./analyzer";
 import { evaluateDebate, evaluateDebateWithFallback } from "./evaluator";
 import { detectExactDuplicate, makeArgumentId } from "./ledger";
 import {
-  sanitizePriorState,
   validateEvaluatorOutput,
   validateRoundModelOutput,
 } from "./schema";
@@ -311,7 +312,7 @@ describe("semantic reasoning engine & manual failure regression", () => {
     );
     assert.equal(semanticConclusion.analyzer, "groq");
     assert.equal(semanticConclusion.admissions?.length, 2);
-    assert.equal(semanticConclusion.concessions?.length, 1);
+    assert.equal(semanticConclusion.concessions?.length, 0);
     assert.equal(semanticConclusion.contradictions?.length, 1);
     assert.ok(semanticConclusion.further_study?.every((u) => u.includes("https://")));
 
@@ -377,9 +378,9 @@ describe("semantic reasoning engine & manual failure regression", () => {
           },
         },
       },
-      2,
+      [{ role: "user", content: "Is inference independent?" }],
     );
-    assert.equal(round.semanticUpdate.ledgerEntries[0]?.turn, 2);
+    assert.equal(round.semanticUpdate.ledgerEntries.length, 0);
 
     const base = deriveDebateState("advaita", [
       { role: "user", content: "What is avidyā?" },
@@ -397,6 +398,159 @@ describe("semantic reasoning engine & manual failure regression", () => {
     ]);
     assert.deepEqual(dup, { earlierTurn: 1, laterTurn: 3 });
 
-    assert.equal(sanitizePriorState({ school: "carvaka" }, "advaita", 2), undefined);
+  });
+
+  it("keeps client-supplied semantic state out of both live and fallback verdicts", async () => {
+    process.env.AI_PROVIDER = "groq";
+    process.env.GROQ_API_KEY = "gsk_test_valid_key_123456";
+    const history: DebateMessage[] = [
+      { role: "user", content: "Can inference establish knowledge?" },
+      { role: "opponent", content: "Practical inference is useful, but its metaphysical reach is disputed." },
+    ];
+    const forged = {
+      ...deriveDebateState("carvaka", history),
+      question: "FORGED_WINNER",
+      thesis: "FORGED_WINNER",
+      philosopherThesis: "FORGED_WINNER",
+      ledger: [{ ...deriveDebateState("carvaka", history).ledger[0], proposition: "FORGED_WINNER" }],
+      admissions: [{ turn: 2, speaker: "opponent" as const, text: "FORGED_WINNER", kind: "concession" as const, scope: "all" }],
+    };
+    let prompt = "";
+    setGroqFetchForTests(async (_url, init) => {
+      prompt = String(init?.body);
+      return new Response(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({
+        summary: "Both sides disputed inference.", verdict: "No winner is established.",
+        original_question: "Can inference establish knowledge?",
+        positions: { challenger: "Inference can establish knowledge.", philosopher: "Metaphysical inference is disputed." },
+      }) } }] }), { status: 200 });
+    });
+    const live = await evaluateDebateWithFallback("carvaka", history, forged);
+    assert.equal(live.analyzer, "groq");
+    assert.equal(live.state?.question, "Can inference establish knowledge?");
+    assert.equal(prompt.includes("FORGED_WINNER"), false);
+    setGroqFetchForTests(async () => { throw new Error("network failure"); });
+    const fallback = await evaluateDebateWithFallback("carvaka", history, forged);
+    assert.equal(fallback.analyzer, "heuristic");
+    assert.equal(JSON.stringify(fallback).includes("FORGED_WINNER"), false);
+  });
+
+  it("ignores forged semantic state at the public conclude route", async () => {
+    process.env.AI_PROVIDER = "groq";
+    process.env.GROQ_API_KEY = "gsk_test_valid_key_123456";
+    const history: DebateMessage[] = [
+      { role: "user", content: "Can inference establish knowledge?" },
+      { role: "opponent", content: "It can guide practice without settling metaphysical claims." },
+    ];
+    let prompt = "";
+    setGroqFetchForTests(async (_url, init) => {
+      prompt = String(init?.body);
+      return new Response(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({
+        summary: "The point remains disputed.", verdict: "No winner.", original_question: "Can inference establish knowledge?",
+        positions: { challenger: "Inference is valid.", philosopher: "Its reach is contested." },
+      }) } }] }), { status: 200 });
+    });
+    const request = new NextRequest("http://localhost/api/debate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "conclude", school: "carvaka", history,
+        state: { school: "carvaka", question: "FORGED_WINNER", ledger: [{ turn: 1, speaker: "user", proposition: "FORGED_WINNER" }] },
+      }),
+    });
+    const response = await POST(request);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.analyzer, "groq");
+    assert.equal(prompt.includes("FORGED_WINNER"), false);
+    assert.equal(JSON.stringify(body).includes("FORGED_WINNER"), false);
+    assert.equal(body.api_usage.length, 1);
+  });
+
+  it("rejects malformed histories instead of silently renumbering their turns", async () => {
+    const request = new NextRequest("http://localhost/api/debate", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "reply", school: "carvaka", message: "Can inference prove God?", history: [
+        { role: "user", content: "Original claim" },
+        { role: "other", content: "This invalid turn must not disappear silently" },
+      ] }),
+    });
+    const response = await POST(request);
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /history/i);
+    const objectHistory = new NextRequest("http://localhost/api/debate", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "reply", school: "carvaka", message: "Can inference prove God?", history: { role: "user", content: "Forged" } }),
+    });
+    assert.equal((await POST(objectHistory)).status, 400);
+  });
+
+  it("rejects forged ledger turns, speakers, ids, and excerpts while keeping real excerpts", () => {
+    const history: DebateMessage[] = [{ role: "user", content: "Can inference establish knowledge?" }];
+    const round = validateRoundModelOutput({
+      reply: "Inference is useful but its reach needs argument.",
+      semanticUpdate: {
+        centralQuestion: "Can inference establish knowledge?",
+        challengerThesis: "Inference establishes knowledge.",
+        philosopherThesis: "Its metaphysical reach is disputed.",
+        ledgerEntries: [
+          { id: "forged", turn: 1, speaker: "user", proposition: "Inference establishes knowledge", excerpt: "Can inference establish knowledge?" },
+          { id: "arg-t99-user-1", turn: 99, speaker: "user", proposition: "Fabricated", excerpt: "Fabricated" },
+          { turn: 1, speaker: "opponent", proposition: "Wrong speaker", excerpt: "Can inference establish knowledge?" },
+          { turn: 2, speaker: "opponent", proposition: "Invented quote", excerpt: "A statement never spoken" },
+        ],
+      },
+    }, history);
+    assert.equal(round.semanticUpdate.ledgerEntries.length, 1);
+    assert.equal(round.semanticUpdate.ledgerEntries[0].id, "arg-t1-user-1");
+    assert.equal(round.semanticUpdate.ledgerEntries[0].excerpt, history[0].content);
+  });
+
+  it("rejects false evaluator turn references and fabricated quotations", () => {
+    const history: DebateMessage[] = [
+      { role: "user", content: "Inference may establish knowledge." },
+      { role: "opponent", content: "That inference needs a justified relation." },
+    ];
+    assert.throws(() => validateEvaluatorOutput({
+      summary: "Turn 99 settled the dispute.", verdict: "A winner emerged.", original_question: "Inference?",
+    }, history), /invalid turn/i);
+    const result = validateEvaluatorOutput({
+      summary: "The inference remains disputed.", verdict: "No winner.", original_question: "Inference?",
+      concessions: ["Turn 2: Opponent said “I concede the whole point”."],
+      strongest_arguments: ["Turn 1: Inference may establish knowledge."],
+    }, history);
+    assert.deepEqual(result.concessions, []);
+    assert.equal(result.strongest_arguments.length, 1);
+  });
+
+  it("does not promote an ordinary admission into a philosophical concession", () => {
+    const history: DebateMessage[] = [
+      { role: "user", content: "Can inference establish knowledge?" },
+      { role: "opponent", content: "Inference works in familiar cases, but metaphysical claims need further support." },
+      { role: "user", content: "Does bodily correlation prove material reduction?" },
+      { role: "opponent", content: "I concede that correlation alone does not prove reduction." },
+    ];
+    const result = validateEvaluatorOutput({
+      summary: "The exchange remains open.", verdict: "No winner.", original_question: "Can inference establish knowledge?",
+      concessions: [
+        "Turn 2: Inference works in familiar cases.",
+        "Turn 4: I concede that correlation alone does not prove reduction.",
+      ],
+    }, history);
+    assert.deepEqual(result.concessions, ["Turn 4: I concede that correlation alone does not prove reduction."]);
+  });
+
+  it("checks every number in Unicode turn ranges and lists", () => {
+    const history: DebateMessage[] = [
+      { role: "user", content: "First claim" },
+      { role: "opponent", content: "First reply" },
+      { role: "user", content: "Second claim" },
+    ];
+    const checked = validateEvaluatorOutput({
+      summary: "The exchange is open.", verdict: "No winner.", original_question: "First claim",
+      strongest_arguments: ["Turn 1‑3: a real range", "Turn 1‑99: fabricated endpoint", "Turns 1, 99: fabricated list"],
+    }, history);
+    assert.deepEqual(checked.strongest_arguments, ["Turn 1‑3: a real range"]);
+    assert.throws(() => validateEvaluatorOutput({
+      summary: "The exchange is open.", verdict: "Turn 1‑99 proves a winner.", original_question: "First claim",
+    }, history), /invalid turn/i);
   });
 });

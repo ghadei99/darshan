@@ -117,7 +117,6 @@ export function VadaKatha() {
           school,
           message: text,
           history: messages,
-          state: debateState,
         }),
       });
 
@@ -165,7 +164,6 @@ export function VadaKatha() {
           action: "conclude",
           school,
           history: messages,
-          state: debateState,
         }),
       });
 

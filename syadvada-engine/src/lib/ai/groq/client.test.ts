@@ -72,6 +72,20 @@ describe("Groq client failover", () => {
     assert.equal(requestBody.max_completion_tokens, 1024);
   });
 
+  it("passes an explicit medium reasoning effort to Groq JSON evaluation", async () => {
+    process.env.GROQ_API_KEY = "gsk_test_key_abcdefghij";
+    process.env.GROQ_MODELS = "openai/gpt-oss-120b";
+    let requestBody: Record<string, unknown> = {};
+    setGroqFetchForTests(async (_url, init) => {
+      requestBody = JSON.parse(String(init?.body));
+      return jsonResponse(200, completion('{"ok":true}'));
+    });
+    await generateJson({ systemInstruction: "Judge", userPrompt: "Transcript", reasoningEffort: "medium", maxOutputTokens: 3000 });
+    assert.equal(requestBody.reasoning_effort, "medium");
+    assert.equal(requestBody.max_completion_tokens, 3000);
+    assert.deepEqual(requestBody.response_format, { type: "json_object" });
+  });
+
   it("returns generated text from the first successful model", async () => {
     process.env.GROQ_API_KEY = "gsk_test_key_abcdefghij";
     process.env.GROQ_MODELS = "openai/gpt-oss-120b,llama-3.3-70b-versatile";
@@ -193,6 +207,23 @@ describe("Groq client failover", () => {
     });
     assert.equal(text, "Complete");
     assert.equal(models.length, 2);
+  });
+
+  it("counts tokens consumed by a truncated response before failover", async () => {
+    process.env.GROQ_API_KEY = "gsk_test_key_abcdefghij";
+    process.env.GROQ_MODELS = "openai/gpt-oss-120b,openai/gpt-oss-20b";
+    let calls = 0;
+    setGroqFetchForTests(async () => {
+      calls++;
+      return jsonResponse(200, {
+        ...completion(calls === 1 ? "Partial" : "Complete", calls === 1 ? "length" : "stop"),
+        usage: { prompt_tokens: calls === 1 ? 101 : 99, completion_tokens: calls === 1 ? 256 : 20 },
+      });
+    });
+    const { attempts } = await withAITelemetry(() => generateText({ systemInstruction: "System", userPrompt: "Question" }));
+    assert.deepEqual(attempts.map((attempt) => attempt.outputTokens), [256, 20]);
+    assert.deepEqual(attempts.map((attempt) => attempt.inputTokens), [101, 99]);
+    assert.equal(attempts[0].status, "failure");
   });
 
   it("fails over on empty response content", async () => {

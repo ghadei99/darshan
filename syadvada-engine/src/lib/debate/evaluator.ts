@@ -29,28 +29,17 @@ function formatNumberedTranscript(
 export async function evaluateDebateSemantic(
   school: DebateSchool,
   history: DebateMessage[],
-  priorState?: DebateState,
+  _priorState?: DebateState,
 ): Promise<DebateConcludeResponse> {
-  const baseState = priorState ?? deriveDebateState(school, history);
+  void _priorState;
+  // A client can edit its cached state. The judge must see only the supplied
+  // transcript and state independently reconstructed from that transcript.
+  const baseState = deriveDebateState(school, history);
   const philosopher = SCHOOL_META[school].label;
   const argumentsForSchool = retrieveArguments(
     school,
     `${baseState.question} ${history.map((h) => h.content).slice(0, 3).join(" ")}`,
   );
-
-  const ledgerSummary =
-    baseState.ledger.length > 0
-      ? JSON.stringify(
-          baseState.ledger.slice(-20).map((e) => ({
-            id: e.id,
-            turn: e.turn,
-            speaker: e.speaker === "user" ? "Challenger" : philosopher,
-            proposition: e.proposition,
-            relation: e.relation,
-            status: e.status,
-          })),
-        )
-      : "No prior semantic ledger recorded.";
 
   const systemInstruction = `You are an independent, school-neutral philosophical evaluator judging a classical Indian philosophy debate.
 No school persona participates in this evaluation.
@@ -77,15 +66,12 @@ Analyze the numbered transcript carefully and return a valid JSON object with th
 Strict rules:
 1. Reference ONLY turn numbers that actually exist in the transcript (1 to ${history.length}).
 2. Never fabricate evidence, quotations, or concessions that do not appear in the transcript.
-3. Distinguish explicit admissions (e.g. acknowledging practical usefulness or perceptual error) from genuine philosophical concessions.
-4. Distinguish apparent contradictions (e.g. demanding an unfalsifiable inference in one turn and denying that demand later) from legitimate clarifications.`;
+3. Distinguish explicit admissions (e.g. acknowledging practical usefulness or perceptual error) from genuine philosophical concessions. Mark a concession only when a speaker explicitly withdraws or narrows a claim they previously advanced. Accepting practical inference without a prior categorical denial is an admission, not a concession.
+4. Distinguish apparent contradictions (e.g. demanding an unfalsifiable inference in one turn and denying that demand later) from legitimate clarifications. A distinction between empirical and ultimate standpoints is not itself a contradiction; identify the conflicting claims and their shared scope before labeling one.
+5. Record a revision only when the speaker actually changes a previously stated position; added detail or a compatible clarification alone does not qualify. Do not treat a proposed answer to an objection as proof the objection has been resolved.`;
 
   const userPrompt = `Opponent school: ${philosopher}
 Number of turns: ${history.length}
-Prior structured ledger: ${ledgerSummary}
-Prior recorded admissions: ${JSON.stringify(baseState.admissions)}
-Prior recorded contradictions: ${JSON.stringify(baseState.semanticContradictions)}
-
 Full numbered transcript:
 ${formatNumberedTranscript(history, philosopher)}`;
 
@@ -93,11 +79,11 @@ ${formatNumberedTranscript(history, philosopher)}`;
     systemInstruction,
     userPrompt,
     temperature: 0.25,
-    maxOutputTokens: 1600,
+    maxOutputTokens: 3000,
     reasoningEffort: "medium",
   });
 
-  const validated = validateEvaluatorOutput(raw, history.length);
+  const validated = validateEvaluatorOutput(raw, history);
 
   return {
     ...validated,
@@ -123,9 +109,10 @@ ${formatNumberedTranscript(history, philosopher)}`;
 export function evaluateDebate(
   school: DebateSchool,
   history: DebateMessage[],
-  priorState?: DebateState,
+  _priorState?: DebateState,
 ): DebateConcludeResponse {
-  const state = priorState ?? deriveDebateState(school, history);
+  void _priorState;
+  const state = deriveDebateState(school, history);
   const argumentsForSchool = retrieveArguments(school, state.question);
   const philosopher = SCHOOL_META[school].label;
   const challengerClaims = history

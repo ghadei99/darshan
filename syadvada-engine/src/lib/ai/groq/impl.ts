@@ -183,6 +183,8 @@ async function createChatCompletion(params: {
       reachedGroq: true,
       model: params.model,
       rateLimit,
+      inputTokens: payload.usage?.prompt_tokens,
+      outputTokens: payload.usage?.completion_tokens,
     });
   }
 
@@ -196,6 +198,8 @@ async function createChatCompletion(params: {
         reachedGroq: true,
         model: params.model,
         rateLimit,
+        inputTokens: payload.usage?.prompt_tokens,
+        outputTokens: payload.usage?.completion_tokens,
       },
     );
   }
@@ -232,6 +236,8 @@ async function generateWithFailover(params: {
               message: "Groq returned malformed JSON for structured output",
               reachedGroq: true,
               model,
+              inputTokens: usage?.prompt_tokens,
+              outputTokens: usage?.completion_tokens,
             },
           );
         }
@@ -243,7 +249,7 @@ async function generateWithFailover(params: {
       return text;
     } catch (error) {
       const serviceError = toGroqServiceError(error, model);
-      recordAIAttempt({ provider: "groq", model, status: "failure", reason: serviceError.reason, inputTokens: null, outputTokens: null, latencyMs: Math.round(performance.now() - started), contextChars });
+      recordAIAttempt({ provider: "groq", model, status: "failure", reason: serviceError.reason, inputTokens: serviceError.details.inputTokens ?? null, outputTokens: serviceError.details.outputTokens ?? null, latencyMs: Math.round(performance.now() - started), contextChars });
       lastError = serviceError;
       logGroqFailure({
         category: serviceError.reason,

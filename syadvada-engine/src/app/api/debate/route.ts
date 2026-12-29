@@ -8,22 +8,20 @@ import type {
   DebateSchool,
 } from "@/lib/debate/types";
 import { DEBATE_SCHOOLS } from "@/lib/debate/types";
-import { sanitizePriorState } from "@/lib/debate/schema";
 import { deriveDebateState } from "@/lib/debate/state";
 import { withAITelemetry } from "@/lib/ai/telemetry";
 
-function parseHistory(raw: unknown): DebateMessage[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter(
-      (m): m is DebateMessage =>
-        typeof m === "object" &&
-        m !== null &&
-        (m.role === "user" || m.role === "opponent") &&
-        typeof m.content === "string" &&
-        m.content.trim().length > 0,
-    )
-    .map((m) => ({ role: m.role, content: m.content.trim() }));
+function parseHistory(raw: unknown): DebateMessage[] | null {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) return null;
+  const parsed: DebateMessage[] = [];
+  for (const [index, item] of raw.entries()) {
+    if (!item || typeof item !== "object" ||
+        item.role !== (index % 2 === 0 ? "user" : "opponent") ||
+        typeof item.content !== "string" || !item.content.trim()) return null;
+    parsed.push({ role: item.role, content: item.content.trim() });
+  }
+  return parsed;
 }
 
 function parseSchool(raw: unknown): DebateSchool | null {
@@ -36,17 +34,24 @@ function parseSchool(raw: unknown): DebateSchool | null {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid debate request" }, { status: 400 });
+    }
     const action: DebateAction =
       body.action === "conclude" ? "conclude" : "reply";
     const school = parseSchool(body.school);
     const history = parseHistory(body.history);
+    if (!history) {
+      return NextResponse.json({ error: "Invalid debate history" }, { status: 400 });
+    }
     const message =
       typeof body.message === "string" ? body.message.trim() : "";
 
     if (
       history.length > 60 ||
       history.some((item) => item.content.length > 4000) ||
-      message.length > 4000
+      message.length > 4000 ||
+      history.reduce((total, item) => total + item.content.length, 0) + message.length > 24000
     ) {
       return NextResponse.json(
         { error: "Debate exceeds the supported length" },
@@ -64,6 +69,9 @@ export async function POST(request: NextRequest) {
     let fullHistory = history;
 
     if (action === "reply") {
+      if (history.length % 2 !== 0) {
+        return NextResponse.json({ error: "Debate history must end with a philosopher reply" }, { status: 400 });
+      }
       if (!message) {
         return NextResponse.json(
           { error: "Missing or empty 'message' field" },
@@ -80,23 +88,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const priorState = sanitizePriorState(
-      body.state,
-      school,
-      fullHistory.length,
-    );
     const explicitConclusion =
       action === "reply" &&
       /^(conclude|end (the )?debate|finish (the )?debate)[.!\s]*$/i.test(
         message,
       );
     const { result, attempts } = await withAITelemetry(() =>
-      processDebate(
-        explicitConclusion ? "conclude" : action,
-        school,
-        fullHistory,
-        priorState,
-      ),
+      processDebate(explicitConclusion ? "conclude" : action, school, fullHistory),
     );
 
     if (action === "reply" && !explicitConclusion) {

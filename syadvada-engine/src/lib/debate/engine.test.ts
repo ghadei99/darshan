@@ -115,6 +115,21 @@ describe("sourced debate engine", () => {
     assert.match(found[0]?.conclusion ?? "", /remains a challenge/i);
   });
 
+  it("retrieves source guidance for the perception-rule self-justification challenge", () => {
+    const found = retrieveArguments("carvaka", "Is your perception-only criterion itself justified by perception?");
+    assert.ok(found.some((item) => item.id === "carvaka-perception-rule"));
+    assert.match(CARVAKA_PERSONA, /no series of particular perceptions directly proves/i);
+    assert.match(CARVAKA_PERSONA, /exclusivity rule is not itself perceived/i);
+  });
+
+  it("retrieves the distinct-seeker account for individual liberation and karma", () => {
+    const found = retrieveArguments("advaita", "If one individual is liberated, what happens to other bound seekers and their karma?");
+    assert.ok(found.some((item) => item.id === "advaita-individual-liberation"));
+    assert.match(ADVAITA_PERSONA, /one seeker may be liberated while others remain bound/i);
+    assert.match(ADVAITA_PERSONA, /rope-and-snake example illustrates error but does not independently prove/i);
+    assert.match(ADVAITA_PERSONA, /An error cannot be its own locus/i);
+  });
+
   it("represents Rāmānuja's real selves and karmic bondage without inventing a Brahman-mind", () => {
     const found = retrieveArguments("vishishtadvaita", "What is Ramanuja's view of the individual self and karma?");
     assert.equal(found[0]?.id, "vishishtadvaita-real-self");

@@ -9,8 +9,8 @@ import {
   type PositionRevision,
   type ProgressAssessment,
 } from "./ledger";
-import type { DebatePhase, DebateState } from "./state";
-import type { DebateSchool } from "./types";
+import type { DebatePhase } from "./state";
+import type { DebateMessage } from "./types";
 import { unwrapSpokenReply } from "./unwrap-reply";
 
 const VALID_PHASES = new Set<DebatePhase>([
@@ -64,14 +64,30 @@ function asStringArray(value: unknown, limit = 8, maxLen = 400): string[] {
     .slice(0, limit);
 }
 
-function clampTurn(value: unknown, maxTurn: number): number {
-  const num = typeof value === "number" && Number.isFinite(value) ? Math.floor(value) : maxTurn;
-  return Math.max(1, Math.min(maxTurn, num));
+function validTurn(value: unknown, maxTurn: number): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= maxTurn
+    ? value
+    : undefined;
 }
 
 function asSpeaker(value: unknown): "user" | "opponent" {
   if (value === "opponent" || value === "philosopher" || value === "school") return "opponent";
   return "user";
+}
+
+function validArgumentReference(id: string, turns: DebateMessage[]): boolean {
+  const match = /^arg-t(\d+)-(user|opponent)-(\d+)$/.exec(id);
+  if (!match) return false;
+  const turn = Number(match[1]);
+  return turn >= 1 && turn <= turns.length && Number(match[3]) >= 1 && turns[turn - 1].role === match[2];
+}
+
+function referencedTurns(text: string): number[] {
+  const references: number[] = [];
+  for (const match of text.matchAll(/\bturns?\s+(\d+(?:\s*(?:[-‐‑‒–—,/]|and|&)\s*\d+)*)/giu)) {
+    for (const number of match[1].match(/\d+/g) ?? []) references.push(Number(number));
+  }
+  return references;
 }
 
 export interface SemanticRoundUpdate {
@@ -103,7 +119,7 @@ export interface RoundModelOutput {
 
 export function validateRoundModelOutput(
   raw: unknown,
-  maxTurn: number,
+  history: DebateMessage[],
 ): RoundModelOutput {
   if (!raw || typeof raw !== "object") {
     throw new Error("Model returned non-object structured round output");
@@ -115,9 +131,15 @@ export function validateRoundModelOutput(
     throw new Error("Model returned empty 'reply' in structured round output");
   }
 
-  const sem = (obj.semanticUpdate && typeof obj.semanticUpdate === "object"
-    ? obj.semanticUpdate
-    : {}) as Record<string, unknown>;
+  if (!obj.semanticUpdate || typeof obj.semanticUpdate !== "object" || Array.isArray(obj.semanticUpdate)) {
+    throw new Error("Model returned no semantic update");
+  }
+  const sem = obj.semanticUpdate as Record<string, unknown>;
+  const maxTurn = history.length + 1;
+  const turnTexts = [...history, { role: "opponent" as const, content: reply }];
+  if (!asString(sem.centralQuestion) || !asString(sem.challengerThesis) || !asString(sem.philosopherThesis)) {
+    throw new Error("Model omitted required semantic theses");
+  }
 
   const phaseRaw = asString(sem.phase, 40) as DebatePhase;
   const phase: DebatePhase = VALID_PHASES.has(phaseRaw) ? phaseRaw : "argument";
@@ -127,17 +149,21 @@ export function validateRoundModelOutput(
   const ledgerEntries: ArgumentLedgerEntry[] = rawEntries
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
     .slice(0, 8)
-    .map((item) => {
-      const turn = clampTurn(item.turn, maxTurn);
+    .map((item): ArgumentLedgerEntry | undefined => {
+      const turn = validTurn(item.turn, maxTurn);
       const speaker = asSpeaker(item.speaker);
+      if (turn === undefined || turn < maxTurn - 1 || turnTexts[turn - 1]?.role !== speaker) return undefined;
+      const excerpt = asString(item.excerpt, 280);
+      if (!excerpt || !turnTexts[turn - 1].content.includes(excerpt)) return undefined;
       const key = `${turn}-${speaker}`;
       const seq = (seqPerTurn.get(key) ?? 0) + 1;
       seqPerTurn.set(key, seq);
-      const id = asString(item.id, 40) || makeArgumentId(turn, speaker, seq);
+      const id = makeArgumentId(turn, speaker, seq);
       const relationRaw = asString(item.relation, 30) as ArgumentRelation;
       const statusRaw = asString(item.status, 30) as ArgumentStatus;
       const confRaw = asString(item.confidence, 10) as "high" | "medium" | "low";
-      const targetArgumentId = asString(item.targetArgumentId, 40) || undefined;
+      const rawTarget = asString(item.targetArgumentId, 40);
+      const targetArgumentId = validArgumentReference(rawTarget, turnTexts) ? rawTarget : undefined;
       return {
         id,
         speaker,
@@ -150,10 +176,10 @@ export function validateRoundModelOutput(
         relation: VALID_RELATIONS.has(relationRaw) ? relationRaw : "argument" as ArgumentRelation,
         status: VALID_STATUSES.has(statusRaw) ? statusRaw : "unanswered",
         confidence: VALID_CONFIDENCE.has(confRaw) ? confRaw : "medium",
-        excerpt: asString(item.excerpt, 280),
+        excerpt,
       };
     })
-    .filter((entry) => entry.proposition.length > 0)
+    .filter((entry): entry is ArgumentLedgerEntry => entry !== undefined && entry.proposition.length > 0)
     .map((entry) => ({
       ...entry,
       relation: VALID_RELATIONS.has(entry.relation) ? entry.relation : "support",
@@ -165,45 +191,58 @@ export function validateRoundModelOutput(
       id: asString(item.id, 40),
       status: asString(item.status, 30) as ArgumentStatus,
     }))
-    .filter((item) => item.id.length > 0 && VALID_STATUSES.has(item.status));
+    .filter((item) => validArgumentReference(item.id, turnTexts) && VALID_STATUSES.has(item.status));
 
   const admissions: DebateAdmission[] = (Array.isArray(sem.admissions) ? sem.admissions : [])
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
     .slice(0, 6)
-    .map((item) => ({
-      turn: clampTurn(item.turn, maxTurn),
-      speaker: asSpeaker(item.speaker),
-      text: asString(item.text, 300),
-      kind: item.kind === "concession" ? ("concession" as const) : ("admission" as const),
-      scope: asString(item.scope, 240) || "limited",
-      targetArgumentId: asString(item.targetArgumentId, 40) || undefined,
-    }))
-    .filter((item) => item.text.length > 0);
+    .map((item): DebateAdmission | undefined => {
+      const turn = validTurn(item.turn, maxTurn);
+      const speaker = asSpeaker(item.speaker);
+      if (turn === undefined || turnTexts[turn - 1]?.role !== speaker) return undefined;
+      return {
+        turn,
+        speaker,
+        text: asString(item.text, 300),
+        kind: item.kind === "concession" ? ("concession" as const) : ("admission" as const),
+        scope: asString(item.scope, 240) || "limited",
+        targetArgumentId: validArgumentReference(asString(item.targetArgumentId, 40), turnTexts)
+          ? asString(item.targetArgumentId, 40)
+          : undefined,
+      };
+    })
+    .filter((item): item is DebateAdmission => item !== undefined && item.text.length > 0);
 
   const revisions: PositionRevision[] = (Array.isArray(sem.revisions) ? sem.revisions : [])
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
     .slice(0, 4)
-    .map((item) => ({
-      turn: clampTurn(item.turn, maxTurn),
-      speaker: asSpeaker(item.speaker),
-      previousPosition: asString(item.previousPosition, 260),
-      newPosition: asString(item.newPosition, 260),
-      reason: asString(item.reason, 260),
-    }))
-    .filter((item) => item.newPosition.length > 0);
+    .map((item): PositionRevision | undefined => {
+      const turn = validTurn(item.turn, maxTurn);
+      const speaker = asSpeaker(item.speaker);
+      if (turn === undefined || turnTexts[turn - 1]?.role !== speaker) return undefined;
+      return {
+        turn,
+        speaker,
+        previousPosition: asString(item.previousPosition, 260),
+        newPosition: asString(item.newPosition, 260),
+        reason: asString(item.reason, 260),
+      };
+    })
+    .filter((item): item is PositionRevision => item !== undefined && item.newPosition.length > 0);
 
   const contradictions: ApparentContradiction[] = (Array.isArray(sem.contradictions) ? sem.contradictions : [])
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
     .slice(0, 4)
-    .map((item) => {
+    .map((item): ApparentContradiction | undefined => {
       const kind =
         item.kind === "direct_contradiction"
           ? ("direct_contradiction" as const)
           : item.kind === "legitimate_clarification"
             ? ("legitimate_clarification" as const)
             : ("apparent_contradiction" as const);
-      const earlierTurn = clampTurn(item.earlierTurn, maxTurn);
-      const laterTurn = clampTurn(item.laterTurn, maxTurn);
+      const earlierTurn = validTurn(item.earlierTurn, maxTurn);
+      const laterTurn = validTurn(item.laterTurn, maxTurn);
+      if (earlierTurn === undefined || laterTurn === undefined) return undefined;
       return {
         earlierTurn: Math.min(earlierTurn, laterTurn),
         laterTurn: Math.max(earlierTurn, laterTurn),
@@ -213,7 +252,7 @@ export function validateRoundModelOutput(
         explanation: asString(item.explanation, 320),
       };
     })
-    .filter((item) => item.explanation.length > 0 && item.earlierTurn < item.laterTurn);
+    .filter((item): item is ApparentContradiction => item !== undefined && item.explanation.length > 0 && item.earlierTurn < item.laterTurn);
 
   const repRaw = (sem.semanticRepetition && typeof sem.semanticRepetition === "object"
     ? sem.semanticRepetition
@@ -221,8 +260,8 @@ export function validateRoundModelOutput(
   const semanticRepetition = repRaw
     ? {
         detected: Boolean(repRaw.detected),
-        earlierTurn: repRaw.earlierTurn !== undefined ? clampTurn(repRaw.earlierTurn, maxTurn) : undefined,
-        laterTurn: repRaw.laterTurn !== undefined ? clampTurn(repRaw.laterTurn, maxTurn) : undefined,
+        earlierTurn: validTurn(repRaw.earlierTurn, maxTurn),
+        laterTurn: validTurn(repRaw.laterTurn, maxTurn),
         kind:
           repRaw.kind === "unproductive_repetition"
             ? ("unproductive_repetition" as const)
@@ -286,12 +325,14 @@ export interface EvaluatorModelOutput {
 
 export function validateEvaluatorOutput(
   raw: unknown,
-  historyLength: number,
+  historyOrLength: DebateMessage[] | number,
 ): EvaluatorModelOutput {
   if (!raw || typeof raw !== "object") {
     throw new Error("Evaluator returned non-object structured output");
   }
   const obj = raw as Record<string, unknown>;
+  const history = Array.isArray(historyOrLength) ? historyOrLength : undefined;
+  const historyLength = history?.length ?? (historyOrLength as number);
   const summary = asString(obj.summary, 800);
   const verdict = asString(obj.verdict, 800);
   const original_question = asString(obj.original_question, 350);
@@ -302,16 +343,30 @@ export function validateEvaluatorOutput(
   const posRaw = (obj.positions && typeof obj.positions === "object" ? obj.positions : {}) as Record<string, unknown>;
   const devRaw = (obj.development && typeof obj.development === "object" ? obj.development : {}) as Record<string, unknown>;
 
-  const filterOutOfBoundsTurns = (items: string[]): string[] =>
-    items.filter((item) => {
-      const refs = [...item.matchAll(/\bturn\s+(\d+)\b/gi)];
-      return refs.every((m) => {
-        const n = Number(m[1]);
-        return n >= 1 && n <= historyLength;
-      });
-    });
+  const validReferences = (item: string, requireTurn = false): boolean => {
+      const refs = referencedTurns(item);
+      if (requireTurn && refs.length === 0) return false;
+      if (!refs.every((n) => n >= 1 && n <= historyLength)) return false;
+      if (!history) return true;
+      const quotations = [...item.matchAll(/[“"]([^”"]{8,})[”"]/g)].map((match) => match[1]);
+      const citedTurns = refs.length > 0
+        ? refs.map((turn) => history[turn - 1].content)
+        : history.map((turn) => turn.content);
+      return quotations.every((quote) => citedTurns.some((content) => content.includes(quote)));
+    };
+  const filterClaims = (items: string[], requireTurn = false): string[] =>
+    items.filter((item) => validReferences(item, requireTurn));
+  const explicitConcession = (item: string): boolean => {
+    if (!history) return true;
+    const refs = referencedTurns(item);
+    return refs.some((turn) => /\b(?:i|we)\s+(?:now\s+)?(?:concede|withdraw|retract)|\bi was wrong\b|\byou (?:are|'re|’re) right\b|\bi(?:'ll| will|’ll) grant\b/i.test(history[turn - 1]?.content ?? ""));
+  };
 
-  return {
+  if (![summary, verdict, original_question].every((item) => validReferences(item))) {
+    throw new Error("Evaluator cited an invalid turn or transcript quotation");
+  }
+
+  const result: EvaluatorModelOutput = {
     summary,
     verdict,
     original_question,
@@ -323,53 +378,24 @@ export function validateEvaluatorOutput(
       challenger: asString(devRaw.challenger, 500) || "Developed across the exchange.",
       philosopher: asString(devRaw.philosopher, 500) || "Responded to objections across the exchange.",
     },
-    strongest_arguments: filterOutOfBoundsTurns(asStringArray(obj.strongest_arguments, 6, 350)),
-    admissions: filterOutOfBoundsTurns(asStringArray(obj.admissions, 6, 320)),
-    concessions: filterOutOfBoundsTurns(asStringArray(obj.concessions, 6, 320)),
-    revisions: filterOutOfBoundsTurns(asStringArray(obj.revisions, 6, 320)),
-    contradictions: filterOutOfBoundsTurns(asStringArray(obj.contradictions, 6, 350)),
-    resolved_questions: filterOutOfBoundsTurns(asStringArray(obj.resolved_questions, 6, 320)),
-    unresolved_questions: filterOutOfBoundsTurns(asStringArray(obj.unresolved_questions, 6, 320)),
+    strongest_arguments: filterClaims(asStringArray(obj.strongest_arguments, 6, 350), true),
+    admissions: filterClaims(asStringArray(obj.admissions, 6, 320), true),
+    concessions: filterClaims(asStringArray(obj.concessions, 6, 320), true).filter(explicitConcession),
+    revisions: filterClaims(asStringArray(obj.revisions, 6, 320), true),
+    contradictions: filterClaims(asStringArray(obj.contradictions, 6, 350), true),
+    resolved_questions: filterClaims(asStringArray(obj.resolved_questions, 6, 320)),
+    unresolved_questions: filterClaims(asStringArray(obj.unresolved_questions, 6, 320)),
     remaining_disagreement: asString(obj.remaining_disagreement, 450) || "Core epistemic premises remain contested.",
     reason_for_ending: asString(obj.reason_for_ending, 260) || "Debate concluded for evaluation.",
-    key_points: filterOutOfBoundsTurns(asStringArray(obj.key_points, 8, 350)),
+    key_points: filterClaims(asStringArray(obj.key_points, 8, 350)),
     strengths_user: asString(obj.strengths_user, 500) || "Challenger pressed substantive objections.",
     strengths_opponent: asString(obj.strengths_opponent, 500) || "Opponent defended the school's premises.",
   };
-}
-
-export function sanitizePriorState(
-  raw: unknown,
-  school: DebateSchool,
-  historyLength: number,
-): DebateState | undefined {
-  if (!raw || typeof raw !== "object") return undefined;
-  const obj = raw as Record<string, unknown>;
-  if (obj.school !== school) return undefined;
-  const ledgerRaw = Array.isArray(obj.ledger) ? obj.ledger : [];
-  const ledger: ArgumentLedgerEntry[] = ledgerRaw
-    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
-    .filter((item) => typeof item.turn === "number" && item.turn >= 1 && item.turn <= historyLength)
-    .slice(0, 40)
-    .map((item) => ({
-      id: asString(item.id, 40) || makeArgumentId(item.turn as number, asSpeaker(item.speaker), 1),
-      speaker: asSpeaker(item.speaker),
-      turn: item.turn as number,
-      proposition: asString(item.proposition, 320),
-      premises: asStringArray(item.premises, 5, 280),
-      conclusion: asString(item.conclusion, 320),
-      evidence: asStringArray(item.evidence, 4, 240),
-      targetArgumentId: asString(item.targetArgumentId, 40) || undefined,
-      relation: VALID_RELATIONS.has(item.relation as ArgumentRelation) ? (item.relation as ArgumentRelation) : "support",
-      status: VALID_STATUSES.has(item.status as ArgumentStatus) ? (item.status as ArgumentStatus) : "unanswered",
-      confidence: VALID_CONFIDENCE.has(item.confidence as "high" | "medium" | "low") ? (item.confidence as "high" | "medium" | "low") : "medium",
-      excerpt: asString(item.excerpt, 280),
-    }))
-    .filter((e) => e.proposition.length > 0);
-
-  return {
-    ...(obj as unknown as DebateState),
-    school,
-    ledger,
-  };
+  if (![result.positions.challenger, result.positions.philosopher,
+    result.development.challenger, result.development.philosopher,
+    result.remaining_disagreement, result.reason_for_ending,
+    result.strengths_user, result.strengths_opponent].every((item) => validReferences(item))) {
+    throw new Error("Evaluator cited an invalid turn or transcript quotation");
+  }
+  return result;
 }

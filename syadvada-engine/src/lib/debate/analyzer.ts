@@ -1,4 +1,5 @@
 import { generateJson, generateText } from "@/lib/ai/generate";
+import type { ReasoningEffort } from "@/lib/ai/gemini/types";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
 import {
   languageMatchInstruction,
@@ -48,7 +49,7 @@ function formatNumberedHistory(
   history: DebateMessage[],
   school: DebateSchool,
 ): string {
-  const start = Math.max(0, history.length - 16);
+  const start = Math.max(0, history.length - 12);
   return history
     .slice(start)
     .map(
@@ -59,7 +60,7 @@ function formatNumberedHistory(
 }
 
 const DEBATE_MAX_OUTPUT_TOKENS = 1024;
-const DEBATE_SEMANTIC_MAX_OUTPUT_TOKENS = 1600;
+const DEBATE_SEMANTIC_MAX_OUTPUT_TOKENS = 2400;
 
 async function geminiClarify(
   school: DebateSchool,
@@ -95,12 +96,12 @@ Stay in character, but be mature: ask what they mean and what claim they want to
 async function geminiReply(
   school: DebateSchool,
   history: DebateMessage[],
-  priorState?: DebateState,
+  reasoningEffort?: ReasoningEffort,
 ): Promise<DebateReplyResponse> {
   const meta = SCHOOL_META[school];
   const latest = latestUserText(history);
   const baseState = deriveDebateState(school, history);
-  const effectiveState = priorState ?? baseState;
+  const effectiveState = baseState;
   const relevant = retrieveArguments(
     school,
     `${latest} ${effectiveState.thesis}`,
@@ -130,14 +131,6 @@ async function geminiReply(
 
   const challengerTurn = history.length;
   const replyTurn = history.length + 1;
-  const priorLedgerCompact = (priorState?.ledger ?? []).slice(-12).map((e) => ({
-    id: e.id,
-    turn: e.turn,
-    speaker: e.speaker,
-    proposition: e.proposition,
-    status: e.status,
-  }));
-
   const raw = await generateJson<unknown>({
     systemInstruction: `${SCHOOL_PERSONAS[school]}
 
@@ -154,7 +147,7 @@ Return a single valid JSON object with two keys:
    - "challengerThesis": string (concise current thesis of the challenger)
    - "philosopherThesis": string (concise current thesis of ${meta.label})
    - "phase": "initialization" | "thesis_definition" | "argument" | "objection" | "counterargument" | "evaluation" | "conclusion"
-   - "ledgerEntries": array of new/updated arguments from Turn ${challengerTurn} (speaker: "user") and Turn ${replyTurn} (speaker: "opponent"), each with { id, speaker, turn, proposition, premises, conclusion, evidence, targetArgumentId, relation ("thesis"|"support"|"objection"|"response"|"counterargument"|"concession"|"revision"), status ("unanswered"|"partially_answered"|"answered_disputed"|"conceded"|"revised"|"resolved"), confidence ("high"|"medium"|"low"), excerpt }
+   - "ledgerEntries": array of new/updated arguments from Turn ${challengerTurn} (speaker: "user") and Turn ${replyTurn} (speaker: "opponent"), each with { id, speaker, turn, proposition, premises, conclusion, evidence, targetArgumentId, relation ("thesis"|"support"|"objection"|"response"|"counterargument"|"concession"|"revision"), status ("unanswered"|"partially_answered"|"answered_disputed"|"conceded"|"revised"|"resolved"), confidence ("high"|"medium"|"low"), excerpt }. The excerpt MUST be a verbatim contiguous phrase from that numbered turn.
    - "statusUpdates": array of { id, status } updating any earlier ledger entry whose status changed this round
    - "admissions": array of { turn, speaker, text, kind ("admission"|"concession"), scope, targetArgumentId } — distinguish explicit admissions (e.g. acknowledging practical usefulness or fallibility) from genuine philosophical concessions
    - "revisions": array of { turn, speaker, previousPosition, newPosition, reason } if either side revised a position
@@ -166,29 +159,32 @@ Return a single valid JSON object with two keys:
     userPrompt: `Current central question: ${effectiveState.question}
 Current challenger thesis: ${effectiveState.challengerThesis ?? effectiveState.thesis}
 Current ${meta.label} thesis: ${effectiveState.philosopherThesis ?? SCHOOL_PROFILES[school]?.metaphysics ?? ""}
-Prior ledger entries: ${JSON.stringify(priorLedgerCompact)}
 Relevant arguments for your school: ${JSON.stringify(compact(relevant))}
 Countertradition positions to answer fairly, not adopt: ${JSON.stringify(compact(counterpositions))}
 Evidence limits: ${SCHOOL_PROFILES[school]?.evidenceLimits ?? "Use careful attribution."}
+${school === "advaita" && /seven|locus|avidy[aā]|ignorance/i.test(latest) ? "Critical unresolved objection: a superimposition is the error to explain, not the subject bearing it. Explaining an apparent knower by that error does not establish who is ignorant and may be circular. In your spoken reply, do not call the bearer/locus objection answered by locating ignorance in the error; state plainly what remains unresolved. A rope-snake illustration cannot independently establish the metaphysical account." : ""}
 
 Numbered transcript:
 ${formatNumberedHistory(history, school)}
 
-Respond as ${meta.label} (Turn ${replyTurn}) to the latest challenger statement (Turn ${challengerTurn}): ${latest}`,
+Respond as ${meta.label} (Turn ${replyTurn}) to the latest challenger statement (Turn ${challengerTurn}).`,
     temperature: 0.5,
     maxOutputTokens: DEBATE_SEMANTIC_MAX_OUTPUT_TOKENS,
+    reasoningEffort,
   });
 
-  const validated = validateRoundModelOutput(raw, replyTurn);
-  const refinedReply = refineDebateReply(validated.reply, history.length);
+  const rawObject = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
+  const refinedReply = typeof rawObject.reply === "string"
+    ? refineDebateReply(unwrapSpokenReply(rawObject.reply), history.length)
+    : "";
+  const validated = validateRoundModelOutput({ ...rawObject, reply: refinedReply }, history);
   const updatedState = applySemanticUpdate(
     baseState,
     validated.semanticUpdate,
-    priorState,
   );
 
   return {
-    reply: refinedReply,
+    reply: validated.reply,
     school,
     schoolLabel: meta.label,
     analyzer: "gemini",
@@ -201,6 +197,7 @@ export async function processDebate(
   school: DebateSchool,
   history: DebateMessage[],
   priorState?: DebateState,
+  reasoningEffort?: ReasoningEffort,
 ): Promise<DebateReplyResponse | DebateConcludeResponse> {
   if (history.length === 0) {
     throw new Error("Debate history cannot be empty");
@@ -261,7 +258,7 @@ export async function processDebate(
     }
 
     const result = await withGeminiFallback(
-      () => geminiReply(school, history, priorState),
+      () => geminiReply(school, history, reasoningEffort),
       () => ({
         ...heuristicReply(school, history),
         state: priorState ?? baseState,
