@@ -70,6 +70,7 @@ export async function generateJson<T>(params: GenerateJsonParams): Promise<T> {
       config: {
         systemInstruction: params.systemInstruction,
         temperature: params.temperature,
+        maxOutputTokens: params.maxOutputTokens,
         responseMimeType: "application/json",
       },
     });

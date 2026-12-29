@@ -67,6 +67,12 @@ export function getGroqModels(): string[] {
   return models.length > 0 ? models : [...DEFAULT_GROQ_MODELS];
 }
 
+export function getGroqReasoningEffort(): "low" | "medium" | "high" {
+  const raw = process.env.GROQ_REASONING_EFFORT?.trim().toLowerCase();
+  if (raw === "medium" || raw === "high") return raw;
+  return "low";
+}
+
 const PLACEHOLDER_VALUES = new Set([
   "undefined",
   "null",

@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { processDebate } from "@/lib/debate/analyzer";
-import type { DebateAction, DebateMessage, DebateSchool } from "@/lib/debate/types";
+import type {
+  DebateAction,
+  DebateMessage,
+  DebateReplyResponse,
+  DebateSchool,
+} from "@/lib/debate/types";
 import { DEBATE_SCHOOLS } from "@/lib/debate/types";
+import { sanitizePriorState } from "@/lib/debate/schema";
 import { deriveDebateState } from "@/lib/debate/state";
 import { withAITelemetry } from "@/lib/ai/telemetry";
 
@@ -37,8 +43,15 @@ export async function POST(request: NextRequest) {
     const message =
       typeof body.message === "string" ? body.message.trim() : "";
 
-    if (history.length > 60 || history.some((item) => item.content.length > 4000) || message.length > 4000) {
-      return NextResponse.json({ error: "Debate exceeds the supported length" }, { status: 400 });
+    if (
+      history.length > 60 ||
+      history.some((item) => item.content.length > 4000) ||
+      message.length > 4000
+    ) {
+      return NextResponse.json(
+        { error: "Debate exceeds the supported length" },
+        { status: 400 },
+      );
     }
 
     if (!school) {
@@ -67,18 +80,36 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const explicitConclusion = action === "reply" && /^(conclude|end (the )?debate|finish (the )?debate)[.!\s]*$/i.test(message);
-    const { result, attempts } = await withAITelemetry(() => processDebate(explicitConclusion ? "conclude" : action, school, fullHistory));
+    const priorState = sanitizePriorState(
+      body.state,
+      school,
+      fullHistory.length,
+    );
+    const explicitConclusion =
+      action === "reply" &&
+      /^(conclude|end (the )?debate|finish (the )?debate)[.!\s]*$/i.test(
+        message,
+      );
+    const { result, attempts } = await withAITelemetry(() =>
+      processDebate(
+        explicitConclusion ? "conclude" : action,
+        school,
+        fullHistory,
+        priorState,
+      ),
+    );
 
     if (action === "reply" && !explicitConclusion) {
+      const replyResult = result as DebateReplyResponse;
       const updatedHistory: DebateMessage[] = [
         ...fullHistory,
-        { role: "opponent", content: (result as { reply: string }).reply },
+        { role: "opponent", content: replyResult.reply },
       ];
       return NextResponse.json({
-        ...result,
+        ...replyResult,
         api_usage: attempts,
-        state: deriveDebateState(school, updatedHistory),
+        state:
+          replyResult.state ?? deriveDebateState(school, updatedHistory),
         history: updatedHistory,
       });
     }

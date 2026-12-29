@@ -1,7 +1,7 @@
-import { getGroqApiKey, getGroqModels } from "@/lib/config/env";
+import { getGroqApiKey, getGroqModels, getGroqReasoningEffort } from "@/lib/config/env";
 import { recordAIAttempt } from "../telemetry";
 
-import type { GenerateJsonParams, GenerateTextParams } from "../gemini/types";
+import type { GenerateJsonParams, GenerateTextParams, ReasoningEffort } from "../gemini/types";
 import {
   GroqServiceError,
   classifyGroqError,
@@ -92,6 +92,7 @@ async function createChatCompletion(params: {
   userPrompt: string;
   temperature?: number;
   maxOutputTokens?: number;
+  reasoningEffort?: ReasoningEffort;
   jsonMode?: boolean;
 }): Promise<{ text: string; finishReason?: string | null; usage?: GroqChatResponse["usage"] }> {
   const apiKey = getGroqApiKey();
@@ -117,7 +118,7 @@ async function createChatCompletion(params: {
   }
 
   if (params.model.startsWith("openai/gpt-oss-")) {
-    body.reasoning_effort = "low";
+    body.reasoning_effort = params.reasoningEffort ?? getGroqReasoningEffort();
     body.reasoning_format = "hidden";
   }
 
@@ -207,6 +208,7 @@ async function generateWithFailover(params: {
   userPrompt: string;
   temperature?: number;
   maxOutputTokens?: number;
+  reasoningEffort?: ReasoningEffort;
   jsonMode?: boolean;
 }): Promise<string> {
   const models = getGroqModels();
@@ -279,6 +281,7 @@ export async function generateText(params: GenerateTextParams): Promise<string> 
     userPrompt: params.userPrompt,
     temperature: params.temperature,
     maxOutputTokens: params.maxOutputTokens,
+    reasoningEffort: params.reasoningEffort,
   });
 }
 
@@ -287,6 +290,8 @@ export async function generateJson<T>(params: GenerateJsonParams): Promise<T> {
     systemInstruction: params.systemInstruction,
     userPrompt: params.userPrompt,
     temperature: params.temperature,
+    maxOutputTokens: params.maxOutputTokens,
+    reasoningEffort: params.reasoningEffort,
     jsonMode: true,
   });
 

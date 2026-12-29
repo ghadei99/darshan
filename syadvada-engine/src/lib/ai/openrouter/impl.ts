@@ -180,6 +180,7 @@ export async function generateJson<T>(params: GenerateJsonParams): Promise<T> {
       systemInstruction: params.systemInstruction,
       userPrompt: params.userPrompt,
       temperature: params.temperature,
+      maxOutputTokens: params.maxOutputTokens,
       jsonMode: true,
     });
 

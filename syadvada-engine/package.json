@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import tsx --test src/lib/ai/gemini/errors.test.ts src/lib/ai/openrouter/errors.test.ts src/lib/ai/openrouter/client.test.ts src/lib/ai/groq/errors.test.ts src/lib/ai/groq/client.test.ts src/lib/ai/generate.test.ts src/lib/ai/fallback/with-gemini-fallback.test.ts src/lib/nyaya/heuristic.test.ts src/lib/debate/engine.test.ts src/lib/debate/refine.test.ts src/lib/debate/clarify.test.ts src/lib/debate/unwrap-reply.test.ts src/lib/language/reply-language.test.ts eval/checks.test.ts eval/dataset.test.ts eval/extract.test.ts eval/field-principles.test.ts",
+    "test": "node --require ./eval/shims/register-server-only.cjs --import tsx --test src/lib/ai/gemini/errors.test.ts src/lib/ai/openrouter/errors.test.ts src/lib/ai/openrouter/client.test.ts src/lib/ai/groq/errors.test.ts src/lib/ai/groq/client.test.ts src/lib/ai/generate.test.ts src/lib/ai/fallback/with-gemini-fallback.test.ts src/lib/nyaya/heuristic.test.ts src/lib/debate/engine.test.ts src/lib/debate/semantic.test.ts src/lib/debate/refine.test.ts src/lib/debate/clarify.test.ts src/lib/debate/unwrap-reply.test.ts src/lib/language/reply-language.test.ts eval/checks.test.ts eval/dataset.test.ts eval/extract.test.ts eval/field-principles.test.ts",
     "eval": "tsx --require ./eval/shims/register-server-only.cjs --require ./eval/shims/load-env.cjs eval/run.ts",
     "eval:live": "tsx --require ./eval/shims/register-server-only.cjs --require ./eval/shims/load-env.cjs eval/run.ts --live",
     "eval:production": "tsx eval/run-production.ts"

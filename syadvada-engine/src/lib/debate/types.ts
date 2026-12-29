@@ -25,10 +25,16 @@ export interface DebateConcludeResponse extends AnalyzerMeta {
   strengths_opponent: string;
   original_question?: string;
   positions?: { challenger: string; philosopher: string };
+  development?: { challenger: string; philosopher: string };
+  strongest_arguments?: string[];
+  admissions?: string[];
   concessions?: string[];
+  revisions?: string[];
   resolved_questions?: string[];
   unresolved_questions?: string[];
   contradictions?: string[];
+  remaining_disagreement?: string;
+  reason_for_ending?: string;
   further_study?: string[];
   state?: DebateState;
 }

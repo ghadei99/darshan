@@ -117,6 +117,7 @@ export function VadaKatha() {
           school,
           message: text,
           history: messages,
+          state: debateState,
         }),
       });
 
@@ -164,6 +165,7 @@ export function VadaKatha() {
           action: "conclude",
           school,
           history: messages,
+          state: debateState,
         }),
       });
 
@@ -452,14 +454,27 @@ export function VadaKatha() {
 
           {debateState && (
             <details className="border-t border-border px-4 py-3 text-sm text-body sm:px-6">
-              <summary className="cursor-pointer font-medium text-accent-strong">Debate notes · {debateState.phase.replaceAll("_", " ")}</summary>
+              <summary className="cursor-pointer font-medium text-accent-strong">
+                Debate notes · {debateState.phase.replaceAll("_", " ")}
+                {debateState.analysisMode === "heuristic" ? " · heuristic" : ""}
+              </summary>
               <div className="mt-3 space-y-2">
                 <p><strong>Central question:</strong> {debateState.question}</p>
-                <p><strong>Current thesis:</strong> {debateState.thesis}</p>
+                <p><strong>Challenger thesis:</strong> {debateState.challengerThesis ?? debateState.thesis}</p>
+                {debateState.philosopherThesis && (
+                  <p><strong>{opponent.label} thesis:</strong> {debateState.philosopherThesis}</p>
+                )}
                 <p><strong>Burden:</strong> {debateState.burdenOfProof}</p>
                 <p><strong>Open objections:</strong> {debateState.unansweredObjections.length ? debateState.unansweredObjections.slice(-3).map((issue) => issue.text).join(" · ") : "None recorded"}</p>
-                {debateState.thesisShift && <p><strong>Possible thesis change:</strong> {debateState.thesisShift}</p>}
-                {debateState.suggestConclusion && <p>The discussion may be ready to conclude, or you can examine an open assumption further.</p>}
+                {debateState.admissions?.length > 0 && (
+                  <p><strong>Admissions &amp; concessions:</strong> {debateState.admissions.slice(-3).map((a) => `Turn ${a.turn} (${a.kind}): ${a.text}`).join(" · ")}</p>
+                )}
+                {debateState.thesisShift && <p><strong>Position revision:</strong> {debateState.thesisShift}</p>}
+                {debateState.suggestConclusion && (
+                  <p className="text-accent-strong">
+                    {debateState.progress?.reason || "The discussion may be ready to conclude, or you can examine an open assumption further."}
+                  </p>
+                )}
               </div>
             </details>
           )}
@@ -510,6 +525,11 @@ export function VadaKatha() {
             <p className="font-serif text-xl text-accent-strong">
               Vāda Summary
             </p>
+            {summary.analyzer === "heuristic" && (
+              <p className="mt-2 font-mono text-xs text-amber-600 dark:text-amber-400">
+                Limited heuristic analysis — AI semantic evaluation was unavailable.
+              </p>
+            )}
           </div>
 
           <div className="rounded-2xl suite-card p-6">
@@ -531,10 +551,31 @@ export function VadaKatha() {
               <p><strong>Original question:</strong> {summary.original_question}</p>
               <p><strong>Challenger:</strong> {summary.positions.challenger}</p>
               <p><strong>{opponent.label}:</strong> {summary.positions.philosopher}</p>
+              {summary.development && (
+                <>
+                  <p><strong>Challenger development:</strong> {summary.development.challenger}</p>
+                  <p><strong>{opponent.label} development:</strong> {summary.development.philosopher}</p>
+                </>
+              )}
+              {summary.admissions && summary.admissions.length > 0 && (
+                <p><strong>Explicit admissions:</strong> {summary.admissions.join(" · ")}</p>
+              )}
               <p><strong>Concessions:</strong> {summary.concessions?.join(" · ") || "None recorded"}</p>
+              {summary.revisions && summary.revisions.length > 0 && (
+                <p><strong>Position revisions:</strong> {summary.revisions.join(" · ")}</p>
+              )}
               <p><strong>Resolved:</strong> {summary.resolved_questions?.join(" · ") || "None established"}</p>
               <p><strong>Unresolved:</strong> {summary.unresolved_questions?.join(" · ") || "No explicit open objection recorded"}</p>
               <p><strong>Possible contradictions:</strong> {summary.contradictions?.join(" · ") || "None flagged"}</p>
+              {summary.remaining_disagreement && (
+                <p><strong>Remaining disagreement:</strong> {summary.remaining_disagreement}</p>
+              )}
+              {summary.reason_for_ending && (
+                <p><strong>Reason for ending:</strong> {summary.reason_for_ending}</p>
+              )}
+              {summary.strongest_arguments && summary.strongest_arguments.length > 0 && (
+                <p><strong>Strongest arguments:</strong> {summary.strongest_arguments.join(" · ")}</p>
+              )}
               <div><strong>Further study:</strong> {summary.further_study?.map((entry) => {
                 const url = entry.match(/https:\/\/\S+$/)?.[0];
                 return <p key={entry}>{url ? <a className="text-accent-strong underline" href={url} target="_blank" rel="noopener noreferrer">{entry.slice(0, -url.length).replace(/:\s*$/, "")}</a> : entry}</p>;
