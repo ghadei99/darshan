@@ -13,4 +13,11 @@ describe("debate surface refinement", () => {
   it("keeps an opening greeting", () => {
     assert.equal(refineDebateReply("Hello, what thesis should we examine?", 1), "Hello, what thesis should we examine?");
   });
+  it("removes unsupported Sanskrit glosses observed in live replies without changing their claim", () => {
+    assert.equal(refineDebateReply("Brahman has auspicious qualities (kṛtivāsanā), and the self is real (jīva).", 4), "Brahman has auspicious qualities, and the self is real (jīva).");
+    assert.equal(refineDebateReply("The distinction (anirvacanīya) is disputed.", 4), "The distinction (anirvacanīya) is disputed.");
+  });
+  it("corrects a known author-title confusion observed in the Preview transcript", () => {
+    assert.equal(refineDebateReply("Consult Śaṅkara’s Śrī‑Bhāṣya on this point.", 5), "Consult Śaṅkara's Brahma Sūtra Bhāṣya on this point.");
+  });
 });

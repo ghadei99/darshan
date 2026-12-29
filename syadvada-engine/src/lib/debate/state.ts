@@ -33,7 +33,7 @@ export interface DebateState {
   suggestConclusion: boolean;
 }
 
-const CONCESSION = /\b(i concede|i agree|you are right|fair point|i withdraw|i accept that)\b/i;
+const CONCESSION = /\b((?:i|we) (?:can )?concede\b|i agree\b|i can acknowledge that|you (?:are|'re|’re) right|fair point|that(?:'s| is) fair|i withdraw|i accept that|i accept (?:this|the) point|i(?:'ll| will|’ll)? grant (?:you |that |the |this ))\b/i;
 const OBJECTION = /\?|^\s*(but|however|objection|counterexample)\b|\b(does not|doesn't|cannot|can't)\b/i;
 const EVIDENCE = /\b(because|evidence|observ\w*|experiment\w*|study|perceiv\w*|experience|scripture|infer\w*)\b/i;
 const NEGATION = /\b(no|not|never|cannot|can't|isn't|doesn't|false|reject)\b/i;
@@ -78,7 +78,9 @@ export function deriveDebateState(school: DebateSchool, history: DebateMessage[]
       issue.status = "conceded";
       concessions.push(issue);
     }
-    if (OBJECTION.test(text) && !CONCESSION.test(text)) objections.push({ ...issue, text: objectionText(text) });
+    // The opening question defines the subject; it is not an unanswered
+    // objection merely because it ends in a question mark.
+    if (index > 0 && OBJECTION.test(text) && !CONCESSION.test(text)) objections.push({ ...issue, text: objectionText(text) });
     if (index > 0 && !OBJECTION.test(text)) counterarguments.push(issue);
     if (message.role === "user" && index > 0 && CHANGE.test(text)) thesisShift = text;
 
@@ -127,9 +129,9 @@ export function deriveDebateState(school: DebateSchool, history: DebateMessage[]
     concessions,
     contradictions,
     resolvedIssues,
-    remainingDisagreements: objections.filter((item) => !resolvedIssues.includes(item.topic)).map((item) => item.text),
+    remainingDisagreements: objections.filter((item) => !resolvedIssues.includes(item.topic)).slice(-6).map((item) => item.text),
     repeatedArgument,
     thesisShift,
-    suggestConclusion: history.length >= 8 && (history.length >= 12 || (repeatedArgument?.laterTurn ?? 0) >= history.length - 1 || (unansweredObjections.length === 0 && resolvedIssues.length > 0)),
+    suggestConclusion: history.length >= 8 && (history.length >= 16 || (repeatedArgument?.laterTurn ?? 0) >= history.length - 1 || (unansweredObjections.length === 0 && resolvedIssues.length > 0)),
   };
 }

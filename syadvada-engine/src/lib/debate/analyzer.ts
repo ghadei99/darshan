@@ -37,9 +37,9 @@ const SCHOOL_PERSONAS: Record<DebateSchool, string> = {
   madhyamika: MADHYAMIKA_PERSONA,
 };
 
-function formatHistory(history: DebateMessage[]): string {
+function formatHistory(history: DebateMessage[], school: DebateSchool): string {
   return history.slice(-8)
-    .map((m) => `${m.role === "user" ? "Challenger" : "Opponent"}: ${m.content}`)
+    .map((m) => `${m.role === "user" ? "Challenger" : SCHOOL_META[school].label}: ${m.content}`)
     .join("\n\n");
 }
 
@@ -63,7 +63,7 @@ The challenger's latest line is NOT a debate thesis (greeting, small talk, or to
 Do NOT analyze it as a philosophical claim and do NOT start arguing.
 Stay in character, but be mature: ask what they mean and what claim they want to debate.
 2-4 sentences. End with a clarifying question. Match their language.`,
-    userPrompt: `Debate transcript so far:\n\n${formatHistory(history)}\n\nAsk the challenger to state a real thesis.`,
+    userPrompt: `Debate transcript so far:\n\n${formatHistory(history, school)}\n\nAsk the challenger to state a real thesis.`,
     temperature: 0.5,
     maxOutputTokens: DEBATE_MAX_OUTPUT_TOKENS,
   });
@@ -95,10 +95,10 @@ ${languageMatchInstruction(latest)}
 
 ${PLAIN_SPEECH_RULE}
 
-Address the latest argument directly in 2-5 natural sentences. Admit a valid objection, distinguish validity from uncertain premises, and ask a question only if it advances the discussion. Avoid stock analogies and generic acknowledgments. Do not repeat an analogy already used in the recent transcript. Never invent a quote, verse, source, or historical certainty. Do not claim victory from an unanswered objection. If historical support is uncertain, say so.`,
-    userPrompt: `Central question: ${state.question}\nCurrent thesis: ${state.thesis}\nOpen objections: ${state.unansweredObjections.slice(-2).map((item) => item.text).join(" | ") || "none recorded"}\nRelevant arguments for your school: ${JSON.stringify(compact(relevant))}\nCountertradition positions to answer fairly, not adopt: ${JSON.stringify(compact(counterpositions))}\nEvidence limits: ${SCHOOL_PROFILES[school]?.evidenceLimits ?? "Use careful attribution."}\nRecent transcript:\n${formatHistory(history)}\nRespond to the latest challenger statement.`,
+You are speaking as ${meta.label}. The challenger is a different participant${counterTradition ? `, arguing from ${counterTradition}` : ""}. Do not attribute a claim to the challenger unless it appears in their actual words. The countertradition notes are objections to consider, not positions for you to endorse. Address the latest question before challenging its premises. Make only historically supportable attributions; if an account belongs to later followers, say so. Do not claim victory from an unanswered objection.`,
+    userPrompt: `Central question: ${state.question}\nCurrent thesis: ${state.thesis}\nChallenger's open objections: ${state.unansweredObjections.filter((item) => item.speaker === "user").slice(-2).map((item) => item.text).join(" | ") || "none recorded"}\nRelevant arguments for your school: ${JSON.stringify(compact(relevant))}\nCountertradition positions to answer fairly, not adopt: ${JSON.stringify(compact(counterpositions))}\nEvidence limits: ${SCHOOL_PROFILES[school]?.evidenceLimits ?? "Use careful attribution."}\nRecent transcript:\n${formatHistory(history, school)}\nRespond as ${meta.label} to the latest challenger statement: ${latest}`,
     temperature: 0.55,
-    maxOutputTokens: 420,
+    maxOutputTokens: 1024,
   });
 
   return {

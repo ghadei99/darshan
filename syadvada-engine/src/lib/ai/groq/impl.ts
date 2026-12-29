@@ -113,7 +113,12 @@ async function createChatCompletion(params: {
   };
 
   if (params.maxOutputTokens !== undefined) {
-    body.max_tokens = params.maxOutputTokens;
+    body.max_completion_tokens = params.maxOutputTokens;
+  }
+
+  if (params.model.startsWith("openai/gpt-oss-")) {
+    body.reasoning_effort = "low";
+    body.reasoning_format = "hidden";
   }
 
   if (params.jsonMode) {

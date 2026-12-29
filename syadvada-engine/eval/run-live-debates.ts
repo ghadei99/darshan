@@ -5,7 +5,7 @@ import type { AIAttempt } from "../src/lib/ai/telemetry";
 
 const baseUrl = process.env.DARSHANA_PREVIEW_URL?.replace(/\/$/, "");
 if (!baseUrl || !baseUrl.startsWith("https://")) throw new Error("Set DARSHANA_PREVIEW_URL to the isolated HTTPS Preview URL");
-const pauseMs = Number(process.env.DARSHANA_DEBATE_PAUSE_MS ?? "7000");
+const pauseMs = Number(process.env.DARSHANA_DEBATE_PAUSE_MS ?? "15000");
 
 const scenarios: { id: string; school: DebateSchool; turns: string[] }[] = [
   {

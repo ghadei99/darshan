@@ -47,13 +47,12 @@ When `AI_PROVIDER=groq`, each request tries models in `GROQ_MODELS` order (comma
 
 ```
 openai/gpt-oss-120b
-llama-3.3-70b-versatile
-qwen/qwen3.6-27b
 openai/gpt-oss-20b
-llama-3.1-8b-instant
 ```
 
 Retryable failures (rate limit, 5xx, model not found, empty/truncated/malformed output, network) advance to the next model. Authentication/permission failures stop immediately. After all configured models fail, the existing heuristic fallback runs. Maximum Groq attempts per request equals the number of configured models.
+
+GPT-OSS requests use low reasoning effort with hidden reasoning and `max_completion_tokens`. This prevents a short answer cap from being consumed entirely by reasoning tokens. The default model list omits model identifiers that failed the live Preview probe.
 
 ## Fallback behavior
 

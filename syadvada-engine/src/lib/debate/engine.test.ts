@@ -4,6 +4,7 @@ import { ARGUMENTS, retrieveArguments, SCHOOL_PROFILES } from "./knowledge";
 import { deriveDebateState } from "./state";
 import { evaluateDebate } from "./evaluator";
 import { heuristicReply } from "./heuristic";
+import { ADVAITA_PERSONA, CARVAKA_PERSONA, DEBATE_DIALOGUE_RULES } from "./personas";
 
 describe("sourced debate engine", () => {
   it("retrieves topic-specific arguments without mixing schools", () => {
@@ -108,6 +109,19 @@ describe("sourced debate engine", () => {
     assert.ok(retrieveArguments("vishishtadvaita", "What are Ramanuja's seven objections to avidya?").some((item) => item.id === "vishishtadvaita-seven"));
   });
 
+  it("retrieves an Advaita locus response without calling the empirical level a bearer", () => {
+    const found = retrieveArguments("advaita", "Where is the locus of avidya in the jiva?");
+    assert.equal(found[0]?.id, "advaita-locus");
+    assert.match(found[0]?.conclusion ?? "", /remains a challenge/i);
+  });
+
+  it("represents Rāmānuja's real selves and karmic bondage without inventing a Brahman-mind", () => {
+    const found = retrieveArguments("vishishtadvaita", "What is Ramanuja's view of the individual self and karma?");
+    assert.equal(found[0]?.id, "vishishtadvaita-real-self");
+    assert.match(found[0]?.premises.join(" ") ?? "", /karma/i);
+    assert.match(ADVAITA_PERSONA, /past karma limits their awareness/i);
+  });
+
   it("does not call an answered objection resolved merely because it received a response", () => {
     const state = deriveDebateState("carvaka", [
       { role: "user", content: "Perception alone is reliable." },
@@ -125,5 +139,38 @@ describe("sourced debate engine", () => {
       { role: "user", content: "Is knowledge not only empirical?" },
     ]);
     assert.equal(state.contradictions.length, 0);
+  });
+
+  it("does not misclassify the opening question as an unanswered objection", () => {
+    const state = deriveDebateState("carvaka", [
+      { role: "user", content: "Is perception the only valid means of knowledge?" },
+      { role: "opponent", content: "Practical inference can be useful, though metaphysical inference needs support." },
+    ]);
+    assert.equal(state.question, "Is perception the only valid means of knowledge?");
+    assert.equal(state.objections.length, 0);
+  });
+
+  it("records a limited grant without declaring a winner", () => {
+    const result = evaluateDebate("carvaka", [
+      { role: "user", content: "Does bodily correlation prove consciousness is only matter?" },
+      { role: "opponent", content: "I'll grant you the narrow point: correlation alone does not prove reduction." },
+    ]);
+    assert.equal(result.concessions?.length, 1);
+    assert.match(result.verdict, /no winner|not established/i);
+  });
+
+  it("recognizes a narrow concession phrased in the plural", () => {
+    const result = evaluateDebate("carvaka", [
+      { role: "user", content: "Correlation alone does not prove reduction." },
+      { role: "opponent", content: "We can concede that correlation alone does not prove reduction, while still asking for evidence of survival." },
+    ]);
+    assert.equal(result.concessions?.length, 1);
+    assert.match(result.verdict, /no winner|not established/i);
+  });
+
+  it("asks for natural, faithful debate rather than forced analogies and questions", () => {
+    assert.match(DEBATE_DIALOGUE_RULES, /at most one question/i);
+    assert.match(DEBATE_DIALOGUE_RULES, /never adopt it as your own/i);
+    assert.doesNotMatch(CARVAKA_PERSONA + ADVAITA_PERSONA, /end with a sharp follow-up question|use vivid everyday analogies/i);
   });
 });

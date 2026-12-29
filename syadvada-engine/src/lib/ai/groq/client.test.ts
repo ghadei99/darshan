@@ -58,6 +58,20 @@ describe("Groq client failover", () => {
     assert.equal(JSON.stringify(attempts).includes("gsk_test_key_abcdefghij"), false);
   });
 
+  it("gives GPT-OSS a low reasoning budget and explicit completion cap", async () => {
+    process.env.GROQ_API_KEY = "gsk_test_key_abcdefghij";
+    process.env.GROQ_MODELS = "openai/gpt-oss-120b";
+    let requestBody: Record<string, unknown> = {};
+    setGroqFetchForTests(async (_url, init) => {
+      requestBody = JSON.parse(String(init?.body));
+      return jsonResponse(200, completion("A concise answer."));
+    });
+    await generateText({ systemInstruction: "System", userPrompt: "Question", maxOutputTokens: 1024 });
+    assert.equal(requestBody.reasoning_effort, "low");
+    assert.equal(requestBody.reasoning_format, "hidden");
+    assert.equal(requestBody.max_completion_tokens, 1024);
+  });
+
   it("returns generated text from the first successful model", async () => {
     process.env.GROQ_API_KEY = "gsk_test_key_abcdefghij";
     process.env.GROQ_MODELS = "openai/gpt-oss-120b,llama-3.3-70b-versatile";
