@@ -8,6 +8,7 @@ import type {
   DebateMessage,
   DebateSchool,
 } from "@/lib/debate/types";
+import type { DebateState } from "@/lib/debate/state";
 import { DEBATE_SCHOOLS, SCHOOL_META } from "@/lib/debate/types";
 
 const PREMISES = [
@@ -56,6 +57,7 @@ export function VadaKatha() {
   const [concluding, setConcluding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<DebateConcludeResponse | null>(null);
+  const [debateState, setDebateState] = useState<DebateState | null>(null);
   const [premisesOpen, setPremisesOpen] = useState(false);
   const [inArena, setInArena] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -63,6 +65,26 @@ export function VadaKatha() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading, summary]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("darshana-debate-v2") ?? "null");
+        if (saved && DEBATE_SCHOOLS.includes(saved.school) && Array.isArray(saved.messages)) {
+          setSchool(saved.school);
+          setMessages(saved.messages);
+          setDebateState(saved.debateState ?? null);
+          setSummary(saved.summary ?? null);
+          setInArena(saved.messages.length > 0);
+        }
+      } catch { /* Invalid old session is ignored. */ }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (messages.length > 0) localStorage.setItem("darshana-debate-v2", JSON.stringify({ school, messages, debateState, summary }));
+  }, [school, messages, debateState, summary]);
 
   function selectPremise(text: string, suggestedSchool: DebateSchool) {
     setInput(text);
@@ -108,11 +130,17 @@ export function VadaKatha() {
 
       if (Array.isArray(data.history)) {
         setMessages(data.history);
+        setDebateState(data.state ?? null);
       } else if (data.reply) {
         setMessages([
           ...nextMessages,
           { role: "opponent", content: data.reply },
         ]);
+        setDebateState(data.state ?? null);
+      } else if (data.summary) {
+        setSummary(data as DebateConcludeResponse);
+        setDebateState(data.state ?? null);
+        setMessages(nextMessages);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -148,6 +176,7 @@ export function VadaKatha() {
       });
 
       setSummary(data as DebateConcludeResponse);
+      setDebateState(data.state ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -161,6 +190,8 @@ export function VadaKatha() {
     setSummary(null);
     setError(null);
     setInArena(false);
+    setDebateState(null);
+    localStorage.removeItem("darshana-debate-v2");
   }
 
   const opponent = SCHOOL_META[school];
@@ -419,6 +450,20 @@ export function VadaKatha() {
             <div ref={chatEndRef} />
           </div>
 
+          {debateState && (
+            <details className="border-t border-border px-4 py-3 text-sm text-body sm:px-6">
+              <summary className="cursor-pointer font-medium text-accent-strong">Debate notes · {debateState.phase.replaceAll("_", " ")}</summary>
+              <div className="mt-3 space-y-2">
+                <p><strong>Central question:</strong> {debateState.question}</p>
+                <p><strong>Current thesis:</strong> {debateState.thesis}</p>
+                <p><strong>Burden:</strong> {debateState.burdenOfProof}</p>
+                <p><strong>Open objections:</strong> {debateState.unansweredObjections.length ? debateState.unansweredObjections.slice(-3).map((issue) => issue.text).join(" · ") : "None recorded"}</p>
+                {debateState.thesisShift && <p><strong>Possible thesis change:</strong> {debateState.thesisShift}</p>}
+                {debateState.suggestConclusion && <p>The discussion may be ready to conclude, or you can examine an open assumption further.</p>}
+              </div>
+            </details>
+          )}
+
           {!summary && (
             <div className="border-t border-border px-4 py-4 sm:px-6">
               <div className="flex gap-3">
@@ -481,6 +526,22 @@ export function VadaKatha() {
             <p className="text-sm leading-relaxed text-body">{summary.verdict}</p>
           </div>
 
+          {summary.positions && (
+            <div className="rounded-2xl suite-card p-6 text-sm text-body space-y-2">
+              <p><strong>Original question:</strong> {summary.original_question}</p>
+              <p><strong>Challenger:</strong> {summary.positions.challenger}</p>
+              <p><strong>{opponent.label}:</strong> {summary.positions.philosopher}</p>
+              <p><strong>Concessions:</strong> {summary.concessions?.join(" · ") || "None recorded"}</p>
+              <p><strong>Resolved:</strong> {summary.resolved_questions?.join(" · ") || "None established"}</p>
+              <p><strong>Unresolved:</strong> {summary.unresolved_questions?.join(" · ") || "No explicit open objection recorded"}</p>
+              <p><strong>Possible contradictions:</strong> {summary.contradictions?.join(" · ") || "None flagged"}</p>
+              <div><strong>Further study:</strong> {summary.further_study?.map((entry) => {
+                const url = entry.match(/https:\/\/\S+$/)?.[0];
+                return <p key={entry}>{url ? <a className="text-accent-strong underline" href={url} target="_blank" rel="noopener noreferrer">{entry.slice(0, -url.length).replace(/:\s*$/, "")}</a> : entry}</p>;
+              })}</div>
+            </div>
+          )}
+
           <div className="rounded-2xl suite-card p-6">
             <h2 className="mb-3 font-serif text-lg text-accent-strong">
               Key Points
@@ -501,13 +562,13 @@ export function VadaKatha() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl suite-card p-5">
               <h3 className="mb-2 font-serif text-sm text-accent-strong">
-                Challenger&apos;s Strengths
+                Challenger&apos;s Arguments
               </h3>
               <p className="text-sm text-muted">{summary.strengths_user}</p>
             </div>
             <div className="rounded-xl suite-card p-5">
               <h3 className="mb-2 font-serif text-sm text-accent-strong">
-                {opponent.label}&apos;s Strengths
+                {opponent.label}&apos;s Arguments
               </h3>
               <p className="text-sm text-muted">{summary.strengths_opponent}</p>
             </div>

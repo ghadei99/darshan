@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { processDebate } from "@/lib/debate/analyzer";
 import type { DebateAction, DebateMessage, DebateSchool } from "@/lib/debate/types";
 import { DEBATE_SCHOOLS } from "@/lib/debate/types";
+import { deriveDebateState } from "@/lib/debate/state";
 
 function parseHistory(raw: unknown): DebateMessage[] {
   if (!Array.isArray(raw)) return [];
@@ -35,6 +36,10 @@ export async function POST(request: NextRequest) {
     const message =
       typeof body.message === "string" ? body.message.trim() : "";
 
+    if (history.length > 60 || history.some((item) => item.content.length > 4000) || message.length > 4000) {
+      return NextResponse.json({ error: "Debate exceeds the supported length" }, { status: 400 });
+    }
+
     if (!school) {
       return NextResponse.json(
         { error: "Invalid or missing 'school' field" },
@@ -61,18 +66,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await processDebate(action, school, fullHistory);
+    const explicitConclusion = action === "reply" && /^(conclude|end (the )?debate|finish (the )?debate)[.!\s]*$/i.test(message);
+    const result = await processDebate(explicitConclusion ? "conclude" : action, school, fullHistory);
 
-    if (action === "reply") {
+    if (action === "reply" && !explicitConclusion) {
+      const updatedHistory: DebateMessage[] = [
+        ...fullHistory,
+        { role: "opponent", content: (result as { reply: string }).reply },
+      ];
       return NextResponse.json({
         ...result,
-        history: [
-          ...fullHistory,
-          {
-            role: "opponent" as const,
-            content: (result as { reply: string }).reply,
-          },
-        ],
+        state: deriveDebateState(school, updatedHistory),
+        history: updatedHistory,
       });
     }
 

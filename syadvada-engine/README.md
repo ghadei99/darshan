@@ -1,5 +1,7 @@
 # Darshana Suite
 
+Debate V2 architecture, sources, verification, and current limits: [docs/DEBATE_V2_AUDIT.md](docs/DEBATE_V2_AUDIT.md).
+
 Unified Next.js application combining two classical Indian epistemology tools:
 
 - **Nyāya-Logic** — five-membered syllogistic argument analysis (*pañcāvayava*)

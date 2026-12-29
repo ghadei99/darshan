@@ -1,12 +1,10 @@
-import { generateJson, generateText } from "@/lib/ai/generate";
+import { generateText } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
 import {
-  jsonLanguageMatchInstruction,
   languageMatchInstruction,
   latestUserText,
   PLAIN_SPEECH_RULE,
 } from "@/lib/language/reply-language";
-import { JSON_VOICE_NOTE } from "../prompts/voice";
 import {
   heuristicClarification,
   lastUserMessage,
@@ -19,15 +17,17 @@ import {
   MADHYAMIKA_PERSONA,
   NYAYA_PERSONA,
 } from "./personas";
-import { heuristicConclude, heuristicReply } from "./heuristic";
+import { heuristicReply } from "./heuristic";
 import type {
   DebateAction,
-  DebateConcludeResponse,
   DebateMessage,
   DebateReplyResponse,
   DebateSchool,
 } from "./types";
 import { SCHOOL_META } from "./types";
+import { retrieveArguments, SCHOOL_PROFILES } from "./knowledge";
+import { deriveDebateState } from "./state";
+import { evaluateDebate } from "./evaluator";
 
 const SCHOOL_PERSONAS: Record<DebateSchool, string> = {
   carvaka: CARVAKA_PERSONA,
@@ -37,7 +37,7 @@ const SCHOOL_PERSONAS: Record<DebateSchool, string> = {
 };
 
 function formatHistory(history: DebateMessage[]): string {
-  return history
+  return history.slice(-8)
     .map((m) => `${m.role === "user" ? "Challenger" : "Opponent"}: ${m.content}`)
     .join("\n\n");
 }
@@ -81,6 +81,8 @@ async function geminiReply(
 ): Promise<DebateReplyResponse> {
   const meta = SCHOOL_META[school];
   const latest = latestUserText(history);
+  const state = deriveDebateState(school, history);
+  const relevant = retrieveArguments(school, `${state.thesis} ${latest}`);
 
   const reply = await generateText({
     systemInstruction: `${SCHOOL_PERSONAS[school]}
@@ -89,14 +91,10 @@ ${languageMatchInstruction(latest)}
 
 ${PLAIN_SPEECH_RULE}
 
-Respond as a direct rejoinder to the challenger's LATEST statement in this vāda-kathā. Push back hard, poke holes, and end with a follow-up question. Do not break character. Never mention being an AI.${
-      school === "carvaka"
-        ? "\n\nIf they cite scripture, karma, soul, or rebirth: attack immediately — demand sensory proof with wit."
-        : ""
-    }`,
-    userPrompt: `Debate transcript so far:\n\n${formatHistory(history)}\n\nRespond as the ${meta.label} opponent to the challenger's latest statement.`,
-    temperature: 0.85,
-    maxOutputTokens: DEBATE_MAX_OUTPUT_TOKENS,
+Address the latest argument directly in 2-5 natural sentences. Admit a valid objection, distinguish validity from uncertain premises, and ask a question only if it advances the discussion. Never invent a quote, verse, source, or historical certainty. Do not claim victory from an unanswered objection. If historical support is uncertain, say so.`,
+    userPrompt: `Central question: ${state.question}\nCurrent thesis: ${state.thesis}\nOpen objections: ${state.unansweredObjections.slice(-2).map((item) => item.text).join(" | ") || "none recorded"}\nRelevant documented arguments: ${JSON.stringify(relevant)}\nSchool evidence limits: ${SCHOOL_PROFILES[school]?.evidenceLimits ?? "Use careful attribution."}\nRecent transcript:\n${formatHistory(history)}\nRespond to the latest challenger statement.`,
+    temperature: 0.55,
+    maxOutputTokens: 420,
   });
 
   return {
@@ -107,54 +105,29 @@ Respond as a direct rejoinder to the challenger's LATEST statement in this vāda
   };
 }
 
-async function geminiConclude(
-  school: DebateSchool,
-  history: DebateMessage[],
-): Promise<DebateConcludeResponse> {
-  const meta = SCHOOL_META[school];
-
-  const data = await generateJson<Partial<DebateConcludeResponse>>({
-    systemInstruction: `You're wrapping up a vāda-kathā like a philosophical podcaster doing the post-debate recap — lively, fair, human. Not a dry academic abstract.
-
-Summarize a debate between the challenger and a ${meta.label} philosopher.
-
-${JSON_VOICE_NOTE}
-
-Respond ONLY with valid JSON:
-{
-  "summary": "2-3 sentences — conversational overview of how the sparring went",
-  "verdict": "2-3 sentences — what's still unresolved, in plain vivid language",
-  "key_points": ["point 1", "point 2", "point 3", "point 4"],
-  "strengths_user": "1-2 sentences on what the challenger did well — specific, not generic",
-  "strengths_opponent": "1-2 sentences on how ${meta.label} pressed their case — specific, not generic"
-}`,
-    userPrompt: `${jsonLanguageMatchInstruction(latestUserText(history))}\n\nFull debate transcript:\n\n${formatHistory(history)}`,
-    temperature: 0.4,
-  });
-
-  return {
-    summary: data.summary ?? "Debate summary unavailable.",
-    verdict: data.verdict ?? "No verdict reached.",
-    key_points: Array.isArray(data.key_points) ? data.key_points : [],
-    strengths_user: data.strengths_user ?? "The challenger presented a clear thesis.",
-    strengths_opponent:
-      data.strengths_opponent ??
-      `${meta.label} applied its school's classical arguments consistently.`,
-    analyzer: "gemini",
-  };
-}
-
 export async function processDebate(
   action: DebateAction,
   school: DebateSchool,
   history: DebateMessage[],
-): Promise<DebateReplyResponse | DebateConcludeResponse> {
+): Promise<DebateReplyResponse | ReturnType<typeof evaluateDebate>> {
   if (history.length === 0) {
     throw new Error("Debate history cannot be empty");
   }
 
+  const latest = lastUserMessage(history);
+  if (action === "conclude" || /^(conclude|end (the )?debate|finish (the )?debate)[.!\s]*$/i.test(latest)) {
+    return evaluateDebate(school, history.filter((item, index) => !(index === history.length - 1 && /^(conclude|end (the )?debate|finish (the )?debate)[.!\s]*$/i.test(item.content))));
+  }
+
   if (action === "reply") {
-    const latest = lastUserMessage(history);
+    const state = deriveDebateState(school, history);
+    if (state.repeatedArgument?.laterTurn === history.length) {
+      return { reply: `That returns to the point from turn ${state.repeatedArgument.earlierTurn}. The outstanding issue is ${state.unansweredObjections.at(-1)?.text ?? "which premise supports the claim"}. Can we address that before repeating the claim?`, school, schoolLabel: SCHOOL_META[school].label, analyzer: "heuristic", state };
+    }
+    const contradiction = state.contradictions.at(-1);
+    if (contradiction?.laterTurn === history.length) {
+      return { reply: `Your statement seems to differ from what you said in turn ${contradiction.earlierTurn}. Are you revising that position, or drawing a distinction I missed?`, school, schoolLabel: SCHOOL_META[school].label, analyzer: "heuristic", state };
+    }
     if (needsDebateClarification(latest)) {
       return withGeminiFallback(
         () => geminiClarify(school, history),
@@ -166,14 +139,12 @@ export async function processDebate(
         }),
       );
     }
-    return withGeminiFallback(
+    const result = await withGeminiFallback(
       () => geminiReply(school, history),
       () => heuristicReply(school, history),
     );
+    return { ...result, state };
   }
 
-  return withGeminiFallback(
-    () => geminiConclude(school, history),
-    () => heuristicConclude(school, history),
-  );
+  return evaluateDebate(school, history);
 }

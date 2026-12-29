@@ -1,4 +1,5 @@
 import type { AnalyzerMeta } from "@/lib/ai/types";
+import type { DebateState } from "./state";
 
 export type DebateSchool = "carvaka" | "advaita" | "nyaya" | "madhyamika";
 
@@ -13,6 +14,7 @@ export interface DebateReplyResponse extends AnalyzerMeta {
   reply: string;
   school: DebateSchool;
   schoolLabel: string;
+  state?: DebateState;
 }
 
 export interface DebateConcludeResponse extends AnalyzerMeta {
@@ -21,6 +23,14 @@ export interface DebateConcludeResponse extends AnalyzerMeta {
   key_points: string[];
   strengths_user: string;
   strengths_opponent: string;
+  original_question?: string;
+  positions?: { challenger: string; philosopher: string };
+  concessions?: string[];
+  resolved_questions?: string[];
+  unresolved_questions?: string[];
+  contradictions?: string[];
+  further_study?: string[];
+  state?: DebateState;
 }
 
 export interface SchoolMeta {
@@ -38,7 +48,7 @@ export const SCHOOL_META: Record<DebateSchool, SchoolMeta> = {
     label: "Cārvāka",
     sanskrit: "लोकायत",
     description:
-      "Radical empiricism — only pratyakṣa counts; śabda, karma, and soul are rejected without sensory proof",
+      "Materialist and skeptical traditions; perception is central, while the status of inference is debated",
     badgeClass: "debate-badge--carvaka",
     avatar: "⚱",
   },

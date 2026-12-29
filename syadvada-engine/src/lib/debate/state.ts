@@ -1,0 +1,131 @@
+import { topicTokens } from "./knowledge";
+import type { DebateMessage, DebateSchool } from "./types";
+
+export type DebatePhase = "initialization" | "thesis_definition" | "argument" | "objection" | "counterargument" | "evaluation" | "conclusion";
+
+export interface DebateIssue {
+  turn: number;
+  speaker: DebateMessage["role"];
+  text: string;
+  topic: string;
+  status: "open" | "answered" | "conceded";
+}
+
+export interface DebateState {
+  question: string;
+  thesis: string;
+  school: DebateSchool;
+  phase: DebatePhase;
+  definitions: Record<string, string>;
+  burdenOfProof: string;
+  argumentHistory: DebateIssue[];
+  evidence: string[];
+  objections: DebateIssue[];
+  unansweredObjections: DebateIssue[];
+  counterarguments: DebateIssue[];
+  concessions: DebateIssue[];
+  contradictions: { earlierTurn: number; laterTurn: number; explanation: string }[];
+  resolvedIssues: string[];
+  remainingDisagreements: string[];
+  repeatedArgument?: { earlierTurn: number; laterTurn: number; topic: string };
+  thesisShift?: string;
+  suggestConclusion: boolean;
+}
+
+const CONCESSION = /\b(i concede|i agree|you are right|fair point|i withdraw|i accept that)\b/i;
+const OBJECTION = /\b(but|however|why|how|what about|does not|doesn't|cannot|can't|objection|prove|evidence|counterexample)\b/i;
+const EVIDENCE = /\b(because|evidence|observ|experiment|study|perceiv|experience|text|scripture|inference)\b/i;
+const NEGATION = /\b(no|not|never|cannot|can't|isn't|doesn't|false|reject)\b/i;
+const CHANGE = /\b(i now think|i change my|i withdraw my|instead i claim|my new thesis)\b/i;
+
+function overlap(a: string, b: string): number {
+  const left = topicTokens(a);
+  const right = topicTokens(b);
+  if (!left.size || !right.size) return 0;
+  let common = 0;
+  for (const term of left) if (right.has(term)) common++;
+  return common / Math.min(left.size, right.size);
+}
+
+function topic(text: string): string {
+  return [...topicTokens(text)].slice(0, 4).join(", ") || "central claim";
+}
+
+function objectionText(text: string): string {
+  const questions = text.match(/[^.!?]*\?/g);
+  return (questions?.at(-1)?.trim() ?? text.trim()).slice(0, 240);
+}
+
+/** Conservative local tracker. Signals are provisional; it never adjudicates truth from keywords. */
+export function deriveDebateState(school: DebateSchool, history: DebateMessage[]): DebateState {
+  const first = history.find((m) => m.role === "user")?.content ?? "";
+  const issues: DebateIssue[] = [];
+  const objections: DebateIssue[] = [];
+  const counterarguments: DebateIssue[] = [];
+  const concessions: DebateIssue[] = [];
+  const contradictions: DebateState["contradictions"] = [];
+  let repeatedArgument: DebateState["repeatedArgument"];
+  let thesisShift: string | undefined;
+  const evidence: string[] = [];
+
+  history.forEach((message, index) => {
+    const text = message.content.trim();
+    const issue: DebateIssue = { turn: index + 1, speaker: message.role, text, topic: topic(text), status: "open" };
+    issues.push(issue);
+    if (EVIDENCE.test(text)) evidence.push(text);
+    if (CONCESSION.test(text)) {
+      issue.status = "conceded";
+      concessions.push(issue);
+    }
+    if (OBJECTION.test(text)) objections.push({ ...issue, text: objectionText(text) });
+    if (index > 0 && !OBJECTION.test(text)) counterarguments.push(issue);
+    if (message.role === "user" && index > 0 && CHANGE.test(text)) thesisShift = text;
+
+    // Repeat and contradiction checks are advisory. A changed polarity alone is
+    // insufficient; the statements must also share a substantive topic.
+    for (let previous = index - 1; previous >= 0; previous--) {
+      const old = history[previous];
+      if (old.role !== message.role || overlap(old.content, text) < 0.65) continue;
+      const reversed = NEGATION.test(old.content) !== NEGATION.test(text);
+      if (reversed) {
+        contradictions.push({ earlierTurn: previous + 1, laterTurn: index + 1, explanation: "Possible change in polarity on the same topic; ask the speaker to clarify." });
+      } else if (message.role === "user") {
+        repeatedArgument = { earlierTurn: previous + 1, laterTurn: index + 1, topic: issue.topic };
+      }
+      break;
+    }
+  });
+
+  const unansweredObjections = objections.filter((objection) => {
+    return !history.slice(objection.turn).some((later) => later.role !== objection.speaker &&
+      overlap(later.content, objection.text) >= 0.35 &&
+      /\b(because|since|for example|my reason|evidence is|i concede|you are right|i agree|i withdraw)\b/i.test(later.content));
+  });
+  const resolvedIssues = objections.filter((item) => !unansweredObjections.includes(item)).map((item) => item.topic);
+  const phase: DebatePhase = history.length === 0 ? "initialization" :
+    first.split(/\s+/).length < 4 ? "thesis_definition" :
+    history.length === 1 ? "argument" :
+    CONCESSION.test(history.at(-1)?.content ?? "") ? "evaluation" :
+    OBJECTION.test(history.at(-1)?.content ?? "") ? "objection" : "counterargument";
+
+  return {
+    question: first,
+    thesis: thesisShift ?? first,
+    school,
+    phase,
+    definitions: {},
+    burdenOfProof: "Each participant supports their positive claims; silence is not proof.",
+    argumentHistory: issues,
+    evidence,
+    objections,
+    unansweredObjections,
+    counterarguments,
+    concessions,
+    contradictions,
+    resolvedIssues,
+    remainingDisagreements: unansweredObjections.map((item) => item.topic),
+    repeatedArgument,
+    thesisShift,
+    suggestConclusion: history.length >= 8 && (Boolean(repeatedArgument) || unansweredObjections.length === 0 || concessions.length > 0),
+  };
+}
