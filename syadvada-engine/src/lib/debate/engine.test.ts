@@ -97,4 +97,33 @@ describe("sourced debate engine", () => {
     assert.ok(ARGUMENTS.every((item) => !/[“”]/.test(item.proposition + item.conclusion)));
     assert.ok(ARGUMENTS.every((item) => item.source.status !== "primary" || item.source.url));
   });
+
+  it("retrieves the God inference and a fair Nyāya counterposition", () => {
+    assert.equal(retrieveArguments("nyaya", "Can God be inferred?")[0]?.id, "nyaya-god");
+    assert.ok(retrieveArguments("carvaka", "Can God be inferred?").some((item) => item.id === "carvaka-inference"));
+  });
+
+  it("retrieves Rāmānuja's locus and seven-objection challenges", () => {
+    assert.ok(retrieveArguments("vishishtadvaita", "What is the locus of avidya?").some((item) => item.id === "vishishtadvaita-locus"));
+    assert.ok(retrieveArguments("vishishtadvaita", "What are Ramanuja's seven objections to avidya?").some((item) => item.id === "vishishtadvaita-seven"));
+  });
+
+  it("does not call an answered objection resolved merely because it received a response", () => {
+    const state = deriveDebateState("carvaka", [
+      { role: "user", content: "Perception alone is reliable." },
+      { role: "opponent", content: "Why reject inference about smoke and fire?" },
+      { role: "user", content: "Because its conclusion may fail without a stable relation." },
+    ]);
+    assert.equal(state.resolvedIssues.length, 0);
+    assert.ok(state.remainingDisagreements.length > 0);
+  });
+
+  it("does not flag a question or 'not only' refinement as a contradiction", () => {
+    const state = deriveDebateState("advaita", [
+      { role: "user", content: "Knowledge is empirical." },
+      { role: "opponent", content: "What else counts as knowledge?" },
+      { role: "user", content: "Is knowledge not only empirical?" },
+    ]);
+    assert.equal(state.contradictions.length, 0);
+  });
 });

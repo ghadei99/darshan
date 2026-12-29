@@ -28,6 +28,7 @@ import { SCHOOL_META } from "./types";
 import { retrieveArguments, SCHOOL_PROFILES } from "./knowledge";
 import { deriveDebateState } from "./state";
 import { evaluateDebate } from "./evaluator";
+import { refineDebateReply } from "./refine";
 
 const SCHOOL_PERSONAS: Record<DebateSchool, string> = {
   carvaka: CARVAKA_PERSONA,
@@ -82,7 +83,10 @@ async function geminiReply(
   const meta = SCHOOL_META[school];
   const latest = latestUserText(history);
   const state = deriveDebateState(school, history);
-  const relevant = retrieveArguments(school, `${state.thesis} ${latest}`);
+  const relevant = retrieveArguments(school, `${latest} ${state.thesis}`);
+  const counterTradition = school === "carvaka" ? "nyaya" : school === "advaita" ? "vishishtadvaita" : undefined;
+  const counterpositions = counterTradition ? retrieveArguments(counterTradition, latest, 2) : [];
+  const compact = (items: typeof relevant) => items.map(({ id, proposition, objections, responses, limitations, source }) => ({ id, proposition, objections, responses, limitations, source: source.work }));
 
   const reply = await generateText({
     systemInstruction: `${SCHOOL_PERSONAS[school]}
@@ -91,14 +95,14 @@ ${languageMatchInstruction(latest)}
 
 ${PLAIN_SPEECH_RULE}
 
-Address the latest argument directly in 2-5 natural sentences. Admit a valid objection, distinguish validity from uncertain premises, and ask a question only if it advances the discussion. Never invent a quote, verse, source, or historical certainty. Do not claim victory from an unanswered objection. If historical support is uncertain, say so.`,
-    userPrompt: `Central question: ${state.question}\nCurrent thesis: ${state.thesis}\nOpen objections: ${state.unansweredObjections.slice(-2).map((item) => item.text).join(" | ") || "none recorded"}\nRelevant documented arguments: ${JSON.stringify(relevant)}\nSchool evidence limits: ${SCHOOL_PROFILES[school]?.evidenceLimits ?? "Use careful attribution."}\nRecent transcript:\n${formatHistory(history)}\nRespond to the latest challenger statement.`,
+Address the latest argument directly in 2-5 natural sentences. Admit a valid objection, distinguish validity from uncertain premises, and ask a question only if it advances the discussion. Avoid stock analogies and generic acknowledgments. Do not repeat an analogy already used in the recent transcript. Never invent a quote, verse, source, or historical certainty. Do not claim victory from an unanswered objection. If historical support is uncertain, say so.`,
+    userPrompt: `Central question: ${state.question}\nCurrent thesis: ${state.thesis}\nOpen objections: ${state.unansweredObjections.slice(-2).map((item) => item.text).join(" | ") || "none recorded"}\nRelevant arguments for your school: ${JSON.stringify(compact(relevant))}\nCountertradition positions to answer fairly, not adopt: ${JSON.stringify(compact(counterpositions))}\nEvidence limits: ${SCHOOL_PROFILES[school]?.evidenceLimits ?? "Use careful attribution."}\nRecent transcript:\n${formatHistory(history)}\nRespond to the latest challenger statement.`,
     temperature: 0.55,
     maxOutputTokens: 420,
   });
 
   return {
-    reply: unwrapSpokenReply(reply),
+    reply: refineDebateReply(unwrapSpokenReply(reply), history.length),
     school,
     schoolLabel: meta.label,
     analyzer: "gemini",

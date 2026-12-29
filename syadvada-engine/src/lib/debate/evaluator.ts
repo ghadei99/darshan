@@ -9,10 +9,10 @@ export function evaluateDebate(school: DebateSchool, history: DebateMessage[]): 
   const philosopher = SCHOOL_META[school].label;
   const challengerClaims = history.filter((item) => item.role === "user").map((item) => item.content);
   const schoolClaims = history.filter((item) => item.role === "opponent").map((item) => item.content);
-  const unresolved = state.unansweredObjections.map((item) => item.text);
+  const unresolved = state.remainingDisagreements;
   const concessions = state.concessions.map((item) => `${item.speaker === "user" ? "Challenger" : philosopher}: ${item.text}`);
   const schoolPosition = argumentsForSchool[0]?.proposition ?? SCHOOL_PROFILES[school]?.metaphysics ?? "The school's position in the exchange";
-  const verdict = unresolved.length > 0
+  const verdict = state.unansweredObjections.length > 0
     ? "The central claim has not been established on shared premises. Important objections remain unanswered; no winner can be inferred from silence."
     : "The exchange has not established a unique winner. The participants may still disagree about acceptable evidence or premises.";
 
@@ -25,7 +25,7 @@ export function evaluateDebate(school: DebateSchool, history: DebateMessage[]): 
       ...argumentsForSchool.slice(0, 1).map((item) => `School argument: ${item.conclusion}`),
       ...unresolved.slice(0, 2).map((item) => `Open objection: ${item}`),
     ],
-    strengths_user: challengerClaims.length > 1 ? `The challenger developed ${challengerClaims.length} turns; their strongest stated claim was: ${challengerClaims.at(-1)}` : `The challenger stated: ${state.thesis}`,
+    strengths_user: challengerClaims.length > 1 ? `The challenger developed ${challengerClaims.length} turns; their last stated claim was: ${challengerClaims.at(-1)}` : `The challenger stated: ${state.thesis}`,
     strengths_opponent: schoolClaims.length ? `${philosopher} argued: ${schoolClaims.at(-1)}` : `No substantive ${philosopher} reply was recorded.`,
     original_question: state.question,
     positions: { challenger: state.thesis, philosopher: schoolPosition },

@@ -4,6 +4,7 @@ import { processDebate } from "@/lib/debate/analyzer";
 import type { DebateAction, DebateMessage, DebateSchool } from "@/lib/debate/types";
 import { DEBATE_SCHOOLS } from "@/lib/debate/types";
 import { deriveDebateState } from "@/lib/debate/state";
+import { withAITelemetry } from "@/lib/ai/telemetry";
 
 function parseHistory(raw: unknown): DebateMessage[] {
   if (!Array.isArray(raw)) return [];
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
     }
 
     const explicitConclusion = action === "reply" && /^(conclude|end (the )?debate|finish (the )?debate)[.!\s]*$/i.test(message);
-    const result = await processDebate(explicitConclusion ? "conclude" : action, school, fullHistory);
+    const { result, attempts } = await withAITelemetry(() => processDebate(explicitConclusion ? "conclude" : action, school, fullHistory));
 
     if (action === "reply" && !explicitConclusion) {
       const updatedHistory: DebateMessage[] = [
@@ -76,12 +77,13 @@ export async function POST(request: NextRequest) {
       ];
       return NextResponse.json({
         ...result,
+        api_usage: attempts,
         state: deriveDebateState(school, updatedHistory),
         history: updatedHistory,
       });
     }
 
-    return NextResponse.json(result);
+    return NextResponse.json({ ...result, api_usage: attempts });
   } catch (error) {
     const msg =
       error instanceof Error ? error.message : "Internal server error";

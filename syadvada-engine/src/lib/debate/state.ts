@@ -21,6 +21,7 @@ export interface DebateState {
   argumentHistory: DebateIssue[];
   evidence: string[];
   objections: DebateIssue[];
+  addressedObjections: DebateIssue[];
   unansweredObjections: DebateIssue[];
   counterarguments: DebateIssue[];
   concessions: DebateIssue[];
@@ -33,8 +34,8 @@ export interface DebateState {
 }
 
 const CONCESSION = /\b(i concede|i agree|you are right|fair point|i withdraw|i accept that)\b/i;
-const OBJECTION = /\b(but|however|why|how|what about|does not|doesn't|cannot|can't|objection|prove|evidence|counterexample)\b/i;
-const EVIDENCE = /\b(because|evidence|observ|experiment|study|perceiv|experience|text|scripture|inference)\b/i;
+const OBJECTION = /\?|^\s*(but|however|objection|counterexample)\b|\b(does not|doesn't|cannot|can't)\b/i;
+const EVIDENCE = /\b(because|evidence|observ\w*|experiment\w*|study|perceiv\w*|experience|scripture|infer\w*)\b/i;
 const NEGATION = /\b(no|not|never|cannot|can't|isn't|doesn't|false|reject)\b/i;
 const CHANGE = /\b(i now think|i change my|i withdraw my|instead i claim|my new thesis)\b/i;
 
@@ -77,7 +78,7 @@ export function deriveDebateState(school: DebateSchool, history: DebateMessage[]
       issue.status = "conceded";
       concessions.push(issue);
     }
-    if (OBJECTION.test(text)) objections.push({ ...issue, text: objectionText(text) });
+    if (OBJECTION.test(text) && !CONCESSION.test(text)) objections.push({ ...issue, text: objectionText(text) });
     if (index > 0 && !OBJECTION.test(text)) counterarguments.push(issue);
     if (message.role === "user" && index > 0 && CHANGE.test(text)) thesisShift = text;
 
@@ -86,7 +87,8 @@ export function deriveDebateState(school: DebateSchool, history: DebateMessage[]
     for (let previous = index - 1; previous >= 0; previous--) {
       const old = history[previous];
       if (old.role !== message.role || overlap(old.content, text) < 0.65) continue;
-      const reversed = NEGATION.test(old.content) !== NEGATION.test(text);
+      const reversed = !old.content.includes("?") && !text.includes("?") && !CONCESSION.test(text) && !CHANGE.test(text) &&
+        NEGATION.test(old.content.replace(/not only/gi, "")) !== NEGATION.test(text.replace(/not only/gi, ""));
       if (reversed) {
         contradictions.push({ earlierTurn: previous + 1, laterTurn: index + 1, explanation: "Possible change in polarity on the same topic; ask the speaker to clarify." });
       } else if (message.role === "user") {
@@ -101,7 +103,8 @@ export function deriveDebateState(school: DebateSchool, history: DebateMessage[]
       overlap(later.content, objection.text) >= 0.35 &&
       /\b(because|since|for example|my reason|evidence is|i concede|you are right|i agree|i withdraw)\b/i.test(later.content));
   });
-  const resolvedIssues = objections.filter((item) => !unansweredObjections.includes(item)).map((item) => item.topic);
+  const addressedObjections = objections.filter((item) => !unansweredObjections.includes(item));
+  const resolvedIssues = concessions.filter((item) => concessions.some((other) => other.speaker !== item.speaker && overlap(other.text, item.text) >= 0.5)).map((item) => item.topic);
   const phase: DebatePhase = history.length === 0 ? "initialization" :
     first.split(/\s+/).length < 4 ? "thesis_definition" :
     history.length === 1 ? "argument" :
@@ -118,14 +121,15 @@ export function deriveDebateState(school: DebateSchool, history: DebateMessage[]
     argumentHistory: issues,
     evidence,
     objections,
+    addressedObjections,
     unansweredObjections,
     counterarguments,
     concessions,
     contradictions,
     resolvedIssues,
-    remainingDisagreements: unansweredObjections.map((item) => item.topic),
+    remainingDisagreements: objections.filter((item) => !resolvedIssues.includes(item.topic)).map((item) => item.text),
     repeatedArgument,
     thesisShift,
-    suggestConclusion: history.length >= 8 && (Boolean(repeatedArgument) || unansweredObjections.length === 0 || concessions.length > 0),
+    suggestConclusion: history.length >= 8 && (history.length >= 12 || (repeatedArgument?.laterTurn ?? 0) >= history.length - 1 || (unansweredObjections.length === 0 && resolvedIssues.length > 0)),
   };
 }

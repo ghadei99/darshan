@@ -1,8 +1,10 @@
 import type { DebateSchool } from "./types";
 
+export type KnowledgeTradition = DebateSchool | "vishishtadvaita";
+
 export interface DebateArgument {
   id: string;
-  school: DebateSchool;
+  school: KnowledgeTradition;
   topics: string[];
   proposition: string;
   premises: string[];
@@ -16,7 +18,7 @@ export interface DebateArgument {
 }
 
 export interface SchoolProfile {
-  school: DebateSchool;
+  school: KnowledgeTradition;
   context: string;
   principalPhilosophers: string[];
   primaryTexts: string[];
@@ -29,7 +31,7 @@ export interface SchoolProfile {
   evidenceLimits: string;
 }
 
-export const SCHOOL_PROFILES: Partial<Record<DebateSchool, SchoolProfile>> = {
+export const SCHOOL_PROFILES: Partial<Record<KnowledgeTradition, SchoolProfile>> = {
   carvaka: {
     school: "carvaka",
     context: "Lokāyata/Cārvāka is a family of Indian materialist and skeptical positions, reconstructed largely from critics' accounts.",
@@ -55,6 +57,32 @@ export const SCHOOL_PROFILES: Partial<Record<DebateSchool, SchoolProfile>> = {
     ethicsAndLiberation: "Knowledge of self and Brahman is liberating; practical discipline and ethics remain significant.",
     internalDisagreements: "Later schools disagree over the locus and character of avidyā; do not attribute every later theory to Śaṅkara.",
     evidenceLimits: "Examples such as rope and snake illustrate error; they are not empirical proof that the world is nonexistent.",
+  },
+  nyaya: {
+    school: "nyaya",
+    context: "Nyāya developed a realist account of knowledge and argument. Udayana defended later Nyāya theism; do not ascribe all Nyāya arguments to him.",
+    principalPhilosophers: ["Gautama (traditional attribution of the Nyāya Sūtra)", "Vātsyāyana", "Udayana"],
+    primaryTexts: ["Nyāya Sūtra and Bhāṣya", "Udayana's Nyāya-kusumāñjali"],
+    pramanas: ["Perception", "Inference", "Comparison", "Reliable testimony"],
+    metaphysics: "A realist tradition that accepts knowable entities beyond immediate perception when supported by valid pramāṇas.",
+    selfAndConsciousness: "A persistent self is defended by arguments that require examination; it is not simply given by perception.",
+    causality: "Inferential relations depend on a defensible pervasion and consideration of counterexamples.",
+    ethicsAndLiberation: "Correct knowledge is connected to liberation from suffering.",
+    internalDisagreements: "Arguments and formulations changed between classical and later Nyāya authors.",
+    evidenceLimits: "An inference to a world-maker is contested; observed products do not automatically establish a unique divine maker of the world.",
+  },
+  vishishtadvaita: {
+    school: "vishishtadvaita",
+    context: "Rāmānuja's Vedānta defends a qualified nondualism with real individual selves and world related to Brahman.",
+    principalPhilosophers: ["Rāmānuja"],
+    primaryTexts: ["Śrī Bhāṣya", "Vedārtha Saṅgraha", "Bhagavad Gītā Bhāṣya"],
+    pramanas: ["Perception", "Inference", "Scriptural testimony"],
+    metaphysics: "Brahman is inseparably qualified by real selves and matter; difference is not dismissed as mere error.",
+    selfAndConsciousness: "Individual selves are real and dependent on Brahman.",
+    causality: "Brahman is understood as the ground of a real world, not only an apparent one.",
+    ethicsAndLiberation: "Devotion and divine grace matter for liberation; the liberated self remains distinct while dependent on Brahman.",
+    internalDisagreements: "Later Viśiṣṭādvaita interpretation should be distinguished from Rāmānuja's own works.",
+    evidenceLimits: "The seven objections target accounts of avidyā, including formulations developed after Śaṅkara; do not assume every target is Śaṅkara's own wording.",
   },
 };
 
@@ -114,15 +142,74 @@ export const ARGUMENTS: DebateArgument[] = [
     responses: ["That response still needs to address the locus and consistency questions specifically."],
     limitations: "The conventional sevenfold grouping is reported in later expositions; attribute formulations carefully.", confidence: "medium",
   },
+  {
+    id: "nyaya-inference", school: "nyaya", topics: ["inference", "perception", "empiricism", "pramana", "knowledge"],
+    proposition: "Inference can be a means of knowledge when its sign and general relation are adequately established.",
+    premises: ["Perception supplies particular observations.", "A reason supported by a dependable relation and not defeated by counterexamples can extend knowledge beyond the present perception."],
+    conclusion: "Restricting all knowledge to present perception would exclude many ordinary and philosophical inferences; particular inferences still need scrutiny.",
+    pramana: ["perception", "inference"],
+    source: { work: "Nyāya Sūtra 1.1.5 and Nyāya account of inference; Internet Encyclopedia of Philosophy overview", url: "https://iep.utm.edu/nyaya/", status: "secondary" },
+    objections: ["A finite sample of observed cases may not justify universal pervasion.", "The grounds for trusting inference must not presuppose inference without argument."],
+    responses: ["Examine the inferential sign, counterinstances, and whether the proposed conclusion outruns the established relation."],
+    limitations: "The credibility of a particular inference is separate from the general acceptance of inference as a pramāṇa.", confidence: "high",
+  },
+  {
+    id: "nyaya-god", school: "nyaya", topics: ["god", "creator", "maker", "inference", "udayana", "causality"],
+    proposition: "Later Nyāya, including Udayana, offers inferences for a world-maker.",
+    premises: ["Some ordered effects are produced by intelligent agents.", "The world exhibits order requiring explanation."],
+    conclusion: "A divine maker is proposed as an explanatory cause, subject to the contested extension from familiar products to the world as a whole.",
+    pramana: ["inference"],
+    source: { work: "Udayana, Nyāya-kusumāñjali; Edwin Bryant, chapter on Nyāya arguments for God", url: "https://sites.rutgers.edu/edwin-bryant/wp-content/uploads/sites/169/2023/08/Chapter-6-God.pdf", status: "secondary" },
+    objections: ["The world may not be relevantly like human-made products.", "Even a maker inference may not establish one omniscient God."],
+    responses: ["A Naiyāyika must justify the relevant pervasion and respond to rival causal explanations; disbelief alone is not a positive proof of nonexistence."],
+    limitations: "The precise authorship of the verses associated with the Nyāya-kusumāñjali has been questioned; attribute prose arguments carefully.", confidence: "medium",
+  },
+  {
+    id: "vishishtadvaita-locus", school: "vishishtadvaita", topics: ["avidya", "ignorance", "locus", "ashraya", "brahman", "self"],
+    proposition: "Rāmānuja challenges where avidyā could reside if Brahman is self-luminous and the individual self is said to be projected by ignorance.",
+    premises: ["An explanatory ignorance needs a bearer.", "Locating it in Brahman or a merely projected individual raises different difficulties."],
+    conclusion: "An Advaitin must specify the level and bearer of ignorance without presupposing what ignorance explains.",
+    pramana: ["reasoning", "textual interpretation"],
+    source: { work: "Rāmānuja, Śrī Bhāṣya, critique of avidyā; Indian Council of Philosophical Research overview", url: "https://store.icpr.ac.in/product/vedanta-without-maya/", status: "secondary" },
+    objections: ["A later Advaitin may treat the individual as empirically real for the purpose of locating ignorance."],
+    responses: ["Ask whether that empirical answer can be used without circularity in an explanation of empirical appearance."],
+    limitations: "Do not attribute one later Advaita account of avidyā to Śaṅkara without textual support.", confidence: "high",
+  },
+  {
+    id: "vishishtadvaita-seven", school: "vishishtadvaita", topics: ["avidya", "seven", "sapta", "anupapatti", "ramanuja", "ignorance", "liberation"],
+    proposition: "The seven traditional objections question avidyā's locus, concealment, nature, indescribability, evidence, remover, and removal.",
+    premises: ["An account of error must be coherent and have a valid means of establishment.", "It must explain how liberating knowledge removes ignorance without circularity."],
+    conclusion: "Naming avidyā does not by itself answer Rāmānuja's objections; each objection requires a distinct response.",
+    pramana: ["reasoning", "scriptural interpretation"],
+    source: { work: "Rāmānuja's Śrī Bhāṣya critique as summarized by Indian Council of Philosophical Research", url: "https://store.icpr.ac.in/product/vedanta-without-maya/", status: "secondary" },
+    objections: ["The objections may target different later Advaita formulations rather than a single doctrine."],
+    responses: ["Identify which formulation is under discussion before declaring the full list answered or unanswered."],
+    limitations: "The sevenfold grouping is a traditional exposition; do not fabricate exact quotations or treat it as a single verbatim passage.", confidence: "medium",
+  },
 ];
 
-const STOP = new Set(["the", "and", "that", "with", "this", "from", "what", "does", "have", "only", "which", "about", "because", "therefore", "would"]);
+const STOP = new Set(["the", "and", "that", "with", "this", "from", "what", "does", "have", "only", "which", "about", "because", "therefore", "would", "can", "are", "was", "who", "how", "why", "for", "but", "not", "its", "one", "any"]);
+function canonical(word: string): string {
+  if (/^conscious/.test(word)) return "conscious";
+  if (/^inferen|^infer/.test(word)) return "infer";
+  if (/^percep|^perceiv/.test(word)) return "percept";
+  if (/^empiric/.test(word)) return "empiric";
+  if (/^bod(y|il)/.test(word)) return "body";
+  if (/^know|^knowledge/.test(word)) return "know";
+  if (/^liberat/.test(word)) return "liber";
+  if (/^real|^reality/.test(word)) return "real";
+  if (/^exist/.test(word)) return "exist";
+  if (/^ignor|^avidya/.test(word)) return "avidya";
+  if (/^material|^matter/.test(word)) return "matter";
+  if (/^creator|^maker|^god/.test(word)) return "god";
+  return word.replace(/(ing|ed|s)$/, "");
+}
 export function topicTokens(text: string): Set<string> {
   const normalized = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  return new Set((normalized.match(/[a-z]{4,}/g) ?? []).map((word) => word.replace(/(ing|tion|s)$/, "")).filter((word) => !STOP.has(word)));
+  return new Set((normalized.match(/[a-z]{3,}/g) ?? []).filter((word) => !STOP.has(word)).map(canonical));
 }
 
-export function retrieveArguments(school: DebateSchool, question: string, limit = 2): DebateArgument[] {
+export function retrieveArguments(school: KnowledgeTradition, question: string, limit = 2): DebateArgument[] {
   const terms = topicTokens(question);
   return ARGUMENTS.filter((item) => item.school === school)
     .map((item) => ({ item, score: item.topics.reduce((n, topic) => n + ([...topicTokens(topic)].some((term) => terms.has(term)) ? 1 : 0), 0) }))

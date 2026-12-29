@@ -3,6 +3,7 @@ import { describe, it, afterEach } from "node:test";
 
 import { generateJson, generateText, setGroqFetchForTests } from "./impl";
 import { GroqServiceError } from "./errors";
+import { withAITelemetry } from "../telemetry";
 
 const originalKey = process.env.GROQ_API_KEY;
 const originalModels = process.env.GROQ_MODELS;
@@ -40,6 +41,22 @@ function restoreEnv(): void {
 
 describe("Groq client failover", () => {
   afterEach(restoreEnv);
+
+  it("records actual token usage and latency without logging credentials", async () => {
+    process.env.GROQ_API_KEY = "gsk_test_key_abcdefghij";
+    process.env.GROQ_MODELS = "openai/gpt-oss-120b";
+    setGroqFetchForTests(async () => jsonResponse(200, {
+      ...completion("A reasoned reply."),
+      usage: { prompt_tokens: 123, completion_tokens: 18 },
+    }));
+    const { result, attempts } = await withAITelemetry(() => generateText({ systemInstruction: "System", userPrompt: "Question" }));
+    assert.equal(result, "A reasoned reply.");
+    assert.equal(attempts.length, 1);
+    assert.equal(attempts[0].inputTokens, 123);
+    assert.equal(attempts[0].outputTokens, 18);
+    assert.ok(attempts[0].latencyMs >= 0);
+    assert.equal(JSON.stringify(attempts).includes("gsk_test_key_abcdefghij"), false);
+  });
 
   it("returns generated text from the first successful model", async () => {
     process.env.GROQ_API_KEY = "gsk_test_key_abcdefghij";

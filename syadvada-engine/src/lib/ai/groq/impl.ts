@@ -1,4 +1,5 @@
 import { getGroqApiKey, getGroqModels } from "@/lib/config/env";
+import { recordAIAttempt } from "../telemetry";
 
 import type { GenerateJsonParams, GenerateTextParams } from "../gemini/types";
 import {
@@ -42,6 +43,7 @@ interface GroqChatResponse {
     code?: number | string;
     type?: string;
   };
+  usage?: { prompt_tokens?: number; completion_tokens?: number };
 }
 
 function readRateLimitMetadata(response: Response): GroqRateLimitMetadata | undefined {
@@ -91,7 +93,7 @@ async function createChatCompletion(params: {
   temperature?: number;
   maxOutputTokens?: number;
   jsonMode?: boolean;
-}): Promise<{ text: string; finishReason?: string | null }> {
+}): Promise<{ text: string; finishReason?: string | null; usage?: GroqChatResponse["usage"] }> {
   const apiKey = getGroqApiKey();
   if (!apiKey) {
     throw new GroqServiceError("missing_key", "GROQ_API_KEY is not set", {
@@ -192,7 +194,7 @@ async function createChatCompletion(params: {
     );
   }
 
-  return { text, finishReason };
+  return { text, finishReason, usage: payload.usage };
 }
 
 async function generateWithFailover(params: {
@@ -207,8 +209,10 @@ async function generateWithFailover(params: {
 
   for (let i = 0; i < models.length; i++) {
     const model = models[i];
+    const started = performance.now();
+    const contextChars = params.systemInstruction.length + params.userPrompt.length;
     try {
-      const { text } = await createChatCompletion({ ...params, model });
+      const { text, usage } = await createChatCompletion({ ...params, model });
 
       if (params.jsonMode) {
         try {
@@ -227,10 +231,12 @@ async function generateWithFailover(params: {
       }
 
       lastSucceededGroqModel = model;
+      recordAIAttempt({ provider: "groq", model, status: "success", inputTokens: usage?.prompt_tokens ?? null, outputTokens: usage?.completion_tokens ?? null, latencyMs: Math.round(performance.now() - started), contextChars });
       logGroqSuccess(model);
       return text;
     } catch (error) {
       const serviceError = toGroqServiceError(error, model);
+      recordAIAttempt({ provider: "groq", model, status: "failure", reason: serviceError.reason, inputTokens: null, outputTokens: null, latencyMs: Math.round(performance.now() - started), contextChars });
       lastError = serviceError;
       logGroqFailure({
         category: serviceError.reason,
