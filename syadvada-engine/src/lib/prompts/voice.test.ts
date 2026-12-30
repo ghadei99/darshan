@@ -13,9 +13,9 @@ describe("response depth & companion voice", () => {
     assert.equal(parseResponseDepth("detailed"), "detailed");
     assert.equal(parseResponseDepth("scholarly"), "scholarly");
 
-    assert.equal(depthMaxTokens("simple"), 900);
-    assert.equal(depthMaxTokens("detailed"), 1400);
-    assert.equal(depthMaxTokens("scholarly"), 2000);
+    assert.equal(depthMaxTokens("simple"), 1200);
+    assert.equal(depthMaxTokens("detailed"), 1800);
+    assert.equal(depthMaxTokens("scholarly"), 2400);
   });
 
   it("includes depth-specific guidance and anti-fabrication rules", () => {

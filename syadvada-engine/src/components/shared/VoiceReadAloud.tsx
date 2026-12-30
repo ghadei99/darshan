@@ -59,9 +59,14 @@ export function VoiceReadAloud({
     };
 
     loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    const synth = window.speechSynthesis as SpeechSynthesis & {
+      addEventListener?: (type: string, listener: () => void) => void;
+      removeEventListener?: (type: string, listener: () => void) => void;
+    };
+    synth.addEventListener?.("voiceschanged", loadVoices);
 
     return () => {
+      synth.removeEventListener?.("voiceschanged", loadVoices);
       window.speechSynthesis.cancel();
       registerPlaybackStop(null);
     };

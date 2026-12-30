@@ -155,6 +155,7 @@ export function DharmaDilemmaSolver() {
         fallbackReason: typed.fallbackReason,
       });
     } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : "Something went wrong");
       setResult(null);
     } finally {

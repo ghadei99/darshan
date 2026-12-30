@@ -6,9 +6,9 @@ export function parseResponseDepth(raw: unknown): ResponseDepth {
 }
 
 export function depthMaxTokens(depth: ResponseDepth): number {
-  if (depth === "scholarly") return 2000;
-  if (depth === "detailed") return 1400;
-  return 900;
+  if (depth === "scholarly") return 2400;
+  if (depth === "detailed") return 1800;
+  return 1200;
 }
 
 export function depthInstruction(depth: ResponseDepth): string {
