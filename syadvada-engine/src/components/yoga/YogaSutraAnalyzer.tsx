@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
+import { ResponseDepthSelector } from "@/components/shared/ResponseDepthSelector";
 import { ResultProvenance } from "@/components/shared/ResultProvenance";
+import { VoiceInputButton } from "@/components/shared/VoiceInputButton";
+import { VoiceReadAloud } from "@/components/shared/VoiceReadAloud";
 import { warnIfHeuristicFallback } from "@/lib/utils/analyzer-diagnostics";
+import type { ResponseDepth } from "@/lib/prompts/voice";
 import type { YogaAnalyzeResponse } from "@/lib/yoga/types";
 import {
   KLESHA_META,
@@ -44,10 +48,12 @@ function intensityColor(pct: number): string {
 
 export function YogaSutraAnalyzer() {
   const [journal, setJournal] = useState("");
+  const [depth, setDepth] = useState<ResponseDepth>("simple");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<YogaAnalyzeResponse | null>(null);
   const [examplesOpen, setExamplesOpen] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   async function handleAnalyze() {
     const text = journal.trim();
@@ -55,6 +61,10 @@ export function YogaSutraAnalyzer() {
       setError("Please share your emotional state to analyze.");
       return;
     }
+    if (loading) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setLoading(true);
     setError(null);
@@ -63,7 +73,8 @@ export function YogaSutraAnalyzer() {
       const response = await fetch("/api/yoga-analyzer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ journal: text }),
+        body: JSON.stringify({ journal: text, depth }),
+        signal: controller.signal,
       });
 
       const data = await response.json();
@@ -191,6 +202,18 @@ export function YogaSutraAnalyzer() {
           disabled={loading}
         />
 
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <VoiceInputButton
+            onTranscript={(t) => setJournal((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t))}
+            disabled={loading}
+          />
+          <ResponseDepthSelector value={depth} onChange={setDepth} disabled={loading} />
+        </div>
+
+        <p className="mt-3 text-xs text-subtle">
+          Philosophical reflection based on Patañjali&apos;s Yoga Sūtra — not a medical or clinical diagnosis.
+        </p>
+
         <div className="mt-6 flex justify-center sm:justify-end">
           <button
             type="button"
@@ -221,6 +244,13 @@ export function YogaSutraAnalyzer() {
           <blockquote className="border-l-2 border-indigo-400/30 pl-4 text-muted italic">
             &ldquo;{result.journal}&rdquo;
           </blockquote>
+
+          <div className="flex justify-end">
+            <VoiceReadAloud
+              text={`${result.vritti_summary} ${result.klesha_summary} ${result.abhyasa.philosophical_alignment}`}
+              label="Listen to reflection"
+            />
+          </div>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="yoga-analyzer__highlight rounded-2xl suite-card p-6 text-center">

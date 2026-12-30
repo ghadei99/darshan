@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { analyzeJournal } from "@/lib/yoga/analyzer";
+import { parseResponseDepth } from "@/lib/prompts/voice";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const journal = typeof body.journal === "string" ? body.journal : "";
+    const depth = parseResponseDepth(body.depth);
 
     if (!journal.trim()) {
       return NextResponse.json(
@@ -14,7 +16,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await analyzeJournal(journal);
+    const result = await analyzeJournal(journal, depth);
     return NextResponse.json(result);
   } catch (error) {
     const message =

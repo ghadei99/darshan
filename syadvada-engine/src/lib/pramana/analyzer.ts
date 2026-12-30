@@ -1,29 +1,30 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
 import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
-import { JSON_VOICE_NOTE } from "../prompts/voice";
+import { buildModuleSystemPrompt, depthMaxTokens, type ResponseDepth } from "../prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import type { PramanaAnalyzeResponse, PramanaId } from "./types";
 
-const PRAMANA_SYSTEM_PROMPT = `${JSON_VOICE_NOTE}
+const PRAMANA_GUIDANCE = `Examine how the user's claim is justified through four classical pramanas (means of valid knowledge):
+1. Pratyaksha — direct perception (observation, measurement, sensory experience)
+2. Anumana — inference (reasoning from signs and general relations)
+3. Upamana — comparison or analogy
+4. Shabda — testimony (experts, texts, tradition)
 
-You're the friend who asks "okay but HOW do you know that?" — tracing a claim back to its epistemic roots through four classical pramāṇas (ways of knowing):
+Important philosophical accuracy:
+- Distinguish how different Indian schools view these means of knowledge (for example, Charvaka prioritizes direct perception and questions unverified metaphysical inference; Nyaya accepts all four; Sankhya and Advaita Vedanta accept perception, inference, and testimony, with Advaita also recognizing comparison and other pramanas).
+- Answer the user's claim directly in "philosophical_critique", noting where schools would agree or disagree.
 
-1. Pratyakṣa — direct perception (senses, measurement)
-2. Anumāna — inference ("smoke → fire" logic)
-3. Upamāna — comparison/analogy
-4. Śabda — testimony (scripture, experts, tradition)
+For each pramana provide:
+- detected: boolean
+- role: clear explanation of how it appears in the claim
+- critique: fair, specific epistemic scrutiny
 
-For each pramāṇa:
-- detected: does this claim lean on it?
-- role: how it shows up (1-2 sentences, conversational)
-- critique: sharp but fair scrutiny (1-2 sentences)
-
-Also:
+Also provide:
 - dominant_pramana: "pratyaksha" | "anumana" | "upamana" | "shabda"
-- strength: 0-1
+- strength: number from 0 to 1
 - strength_label: "very weak" | "weak" | "moderate" | "moderately strong" | "strong" | "very strong"
-- philosophical_critique: 2-4 sentences — podcast energy, vivid analogies welcome
+- philosophical_critique: direct assessment tailored to the chosen depth mode
 
 Respond ONLY with valid JSON:
 {
@@ -92,7 +93,10 @@ function normalizeResponse(
   };
 }
 
-async function geminiAnalyze(claim: string): Promise<PramanaAnalyzeResponse> {
+async function geminiAnalyze(
+  claim: string,
+  depth: ResponseDepth,
+): Promise<PramanaAnalyzeResponse> {
   const data = await generateJson<Partial<{
     dominant_pramana: string;
     strength: number;
@@ -100,20 +104,24 @@ async function geminiAnalyze(claim: string): Promise<PramanaAnalyzeResponse> {
     pramanas: Record<string, { detected?: boolean; role?: string; critique?: string }>;
     philosophical_critique: string;
   }>>({
-    systemInstruction: PRAMANA_SYSTEM_PROMPT,
+    systemInstruction: buildModuleSystemPrompt(PRAMANA_GUIDANCE, depth),
     userPrompt: `${jsonLanguageMatchInstruction(claim)}\n\nAnalyze this claim:\n\n${claim}`,
     temperature: 0.3,
+    maxOutputTokens: depthMaxTokens(depth),
   });
 
   return normalizeResponse(claim.trim(), data);
 }
 
-export async function analyzeClaim(claim: string): Promise<PramanaAnalyzeResponse> {
+export async function analyzeClaim(
+  claim: string,
+  depth: ResponseDepth = "simple",
+): Promise<PramanaAnalyzeResponse> {
   const text = claim.trim();
   if (!text) throw new Error("Claim cannot be empty");
 
   return withGeminiFallback(
-    () => geminiAnalyze(text),
+    () => geminiAnalyze(text, depth),
     () => heuristicAnalyze(text),
   );
 }

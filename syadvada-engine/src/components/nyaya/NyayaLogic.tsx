@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { NYAYA_HILL_FIRE_CANONICAL } from "@/lib/archive/terms";
+import { ResponseDepthSelector } from "@/components/shared/ResponseDepthSelector";
 import { ResultProvenance } from "@/components/shared/ResultProvenance";
+import { VoiceInputButton } from "@/components/shared/VoiceInputButton";
+import { VoiceReadAloud } from "@/components/shared/VoiceReadAloud";
 import { warnIfHeuristicFallback } from "@/lib/utils/analyzer-diagnostics";
 import type { NyayaAnalyzeResponse } from "@/lib/nyaya/types";
+import type { ResponseDepth } from "@/lib/prompts/voice";
 
 const CANONICAL_STEPS = [
   { key: "pratijna" as const, label: "Pratijñā" },
@@ -32,10 +36,12 @@ const VALIDITY_COLORS: Record<string, string> = {
 
 export function NyayaLogic() {
   const [argument, setArgument] = useState("");
+  const [depth, setDepth] = useState<ResponseDepth>("simple");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<NyayaAnalyzeResponse | null>(null);
   const [examplesOpen, setExamplesOpen] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   function selectCanonicalExample() {
     setArgument(NYAYA_HILL_FIRE_CANONICAL.naturalLanguage);
@@ -50,6 +56,11 @@ export function NyayaLogic() {
       return;
     }
 
+    if (loading) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
 
@@ -57,7 +68,8 @@ export function NyayaLogic() {
       const response = await fetch("/api/nyaya/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ argument: text }),
+        body: JSON.stringify({ argument: text, depth }),
+        signal: controller.signal,
       });
 
       const data = await response.json();
@@ -183,6 +195,14 @@ export function NyayaLogic() {
           disabled={loading}
         />
 
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <VoiceInputButton
+            onTranscript={(t) => setArgument((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t))}
+            disabled={loading}
+          />
+          <ResponseDepthSelector value={depth} onChange={setDepth} disabled={loading} />
+        </div>
+
         <div className="mt-6 flex justify-center sm:justify-end">
           <button
             type="button"
@@ -219,6 +239,12 @@ export function NyayaLogic() {
             >
               {result.validity}
             </p>
+            <div className="mt-4 flex justify-center">
+              <VoiceReadAloud
+                text={`Validity: ${result.validity}. Thesis: ${result.steps.pratijna}. Reason: ${result.steps.hetu}. Example: ${result.steps.udaharana}. Application: ${result.steps.upanaya}. Conclusion: ${result.steps.nigamana}.`}
+                label="Listen to analysis"
+              />
+            </div>
           </div>
 
           <div>

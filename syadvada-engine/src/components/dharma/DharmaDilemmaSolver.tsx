@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
+import { ResponseDepthSelector } from "@/components/shared/ResponseDepthSelector";
 import { ResultProvenance } from "@/components/shared/ResultProvenance";
+import { VoiceInputButton } from "@/components/shared/VoiceInputButton";
+import { VoiceReadAloud } from "@/components/shared/VoiceReadAloud";
 import { warnIfHeuristicFallback } from "@/lib/utils/analyzer-diagnostics";
+import type { ResponseDepth } from "@/lib/prompts/voice";
 import type {
   DharmaAnalyzeResponse,
   OptionAnalysis,
@@ -108,16 +112,22 @@ export function DharmaDilemmaSolver() {
   const [dilemma, setDilemma] = useState("");
   const [optionA, setOptionA] = useState("");
   const [optionB, setOptionB] = useState("");
+  const [depth, setDepth] = useState<ResponseDepth>("simple");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DharmaAnalyzeResponse | null>(null);
   const [examplesOpen, setExamplesOpen] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   async function handleAnalyze() {
     if (!dilemma.trim() || !optionA.trim() || !optionB.trim()) {
       setError("Please complete the dilemma and both options.");
       return;
     }
+    if (loading) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setLoading(true);
     setError(null);
@@ -130,7 +140,9 @@ export function DharmaDilemmaSolver() {
           dilemma: dilemma.trim(),
           option_a: optionA.trim(),
           option_b: optionB.trim(),
+          depth,
         }),
+        signal: controller.signal,
       });
 
       const data = await response.json();
@@ -245,9 +257,16 @@ export function DharmaDilemmaSolver() {
           value={dilemma}
           onChange={(e) => setDilemma(e.target.value)}
           placeholder="Describe the ethical crossroads you face…"
-          className="mb-6 w-full resize-y rounded-xl border border-border bg-input px-4 py-3 font-mono text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-accent/25"
+          className="mb-3 w-full resize-y rounded-xl border border-border bg-input px-4 py-3 font-mono text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-accent/25"
           disabled={loading}
         />
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <VoiceInputButton
+            onTranscript={(t) => setDilemma((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t))}
+            disabled={loading}
+          />
+          <ResponseDepthSelector value={depth} onChange={setDepth} disabled={loading} />
+        </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div>
@@ -322,6 +341,12 @@ export function DharmaDilemmaSolver() {
             <p className="font-serif text-2xl text-accent-strong">
               {result.dominant_tension}
             </p>
+            <div className="mt-4 flex justify-center">
+              <VoiceReadAloud
+                text={`Dominant tension: ${result.dominant_tension}. ${result.synthesis} ${result.recommendation}`}
+                label="Listen to synthesis"
+              />
+            </div>
           </div>
 
           <div>

@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
+import { ResponseDepthSelector } from "@/components/shared/ResponseDepthSelector";
 import { ResultProvenance } from "@/components/shared/ResultProvenance";
+import { VoiceInputButton } from "@/components/shared/VoiceInputButton";
+import { VoiceReadAloud } from "@/components/shared/VoiceReadAloud";
 import { warnIfHeuristicFallback } from "@/lib/utils/analyzer-diagnostics";
+import type { ResponseDepth } from "@/lib/prompts/voice";
 import type { AnalyzeResponse } from "@/lib/syadvada/types";
 
 import { PerspectiveGrid } from "./PerspectiveGrid";
@@ -19,6 +23,7 @@ const EXAMPLES = [
 
 export function SyadvadaEngine() {
   const [statement, setStatement] = useState("");
+  const [depth, setDepth] = useState<ResponseDepth>("simple");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
@@ -27,6 +32,7 @@ export function SyadvadaEngine() {
   );
   const [copied, setCopied] = useState(false);
   const [examplesOpen, setExamplesOpen] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   function selectExample(text: string) {
     setStatement(text);
@@ -40,6 +46,10 @@ export function SyadvadaEngine() {
       setError("Enter a statement to analyze.");
       return;
     }
+    if (loading) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setLoading(true);
     setError(null);
@@ -48,7 +58,8 @@ export function SyadvadaEngine() {
       const response = await fetch("/api/syadvada/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ statement: text }),
+        body: JSON.stringify({ statement: text, depth }),
+        signal: controller.signal,
       });
 
       const data = await response.json();
@@ -213,6 +224,13 @@ export function SyadvadaEngine() {
             className="w-full resize-none bg-transparent text-lg leading-relaxed text-foreground placeholder:text-subtle focus:outline-none"
             disabled={loading}
           />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <VoiceInputButton
+              onTranscript={(t) => setStatement((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t))}
+              disabled={loading}
+            />
+            <ResponseDepthSelector value={depth} onChange={setDepth} disabled={loading} />
+          </div>
           <div className="mt-6 flex justify-center sm:justify-end">
             <button
               type="button"
@@ -256,7 +274,15 @@ export function SyadvadaEngine() {
         <section className="animate-in fade-in duration-700">
           <div className="mb-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
             <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-            <button
+            <div className="flex flex-wrap items-center gap-2">
+              <VoiceReadAloud
+                text={result.perspectives
+                  .slice(0, 4)
+                  .map((p) => `${p.label}: ${viewMode === "classical" ? p.classical : p.stakeholder}`)
+                  .join(" ")}
+                label="Listen"
+              />
+              <button
               type="button"
               onClick={copyAllPerspectives}
               className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 text-sm text-muted transition-colors hover:text-accent-strong"
@@ -276,6 +302,7 @@ export function SyadvadaEngine() {
               </svg>
               {copied ? "Copied!" : "Copy All Perspectives"}
             </button>
+            </div>
           </div>
 
           <blockquote className="mb-8 border-l-2 border-accent/30 pl-4 text-muted italic">

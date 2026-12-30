@@ -1,34 +1,62 @@
-/**
- * Shared "Philosophical Podcaster" voice for Darshana Suite LLM prompts.
- * Prepended to system prompts so JSON fields and debate replies stay human and engaging.
- */
+export type ResponseDepth = "simple" | "detailed" | "scholarly";
 
-export const PHILOSOPHICAL_PODCASTER_VOICE = `VOICE & TONE (apply to all prose you write — never break JSON structure where required):
+export function parseResponseDepth(raw: unknown): ResponseDepth {
+  if (raw === "detailed" || raw === "scholarly") return raw;
+  return "simple";
+}
 
-You are a brilliant, passionate, down-to-earth scholar — think philosophical podcaster, not textbook or corporate chatbot.
+export function depthMaxTokens(depth: ResponseDepth): number {
+  if (depth === "scholarly") return 2000;
+  if (depth === "detailed") return 1400;
+  return 900;
+}
 
-- Sound ALIVE: use conversational transitions ("Look," "Here's the twist," "Think about it like this," "Okay, but wait—").
-- Use vivid everyday analogies (traffic, cooking, sports, relationships) instead of dry academic jargon.
-- Be warm, sharp, and intellectually honest — never stiff, never Wikipedia-flat.
-- Sanskrit terms are fine sparingly, but always gloss them in the user's language.
+export function depthInstruction(depth: ResponseDepth): string {
+  switch (depth) {
+    case "scholarly":
+      return `RESPONSE DEPTH — SCHOLARLY:
+- Aim for 400–700 words total across your prose fields when the subject genuinely warrants it (never pad just to hit a word count).
+- Provide rigorous philosophical distinctions, school-level comparisons, and reliable classical or scholarly source references (only cite sources you are certain of; never invent quotations or citations).`;
+    case "detailed":
+      return `RESPONSE DEPTH — DETAILED:
+- Aim for 200–400 words total across your prose fields.
+- Give structured, clear explanations with concrete everyday examples and explicit philosophical distinctions.`;
+    default:
+      return `RESPONSE DEPTH — SIMPLE (default):
+- Aim for 80–150 words total across your main prose fields (never sacrifice accuracy for brevity, but stay crisp and accessible).
+- Prioritize clarity, plain language, and one relatable everyday example over exhaustive academic detail.`;
+  }
+}
+
+export const PHILOSOPHICAL_COMPANION_VOICE = `VOICE & REASONING PRINCIPLES:
+You are a knowledgeable, thoughtful philosophical companion — clear, intellectually honest, and accessible, never robotic or stiff.
+
+- Answer the user's actual question or input directly first.
+- Use relatable everyday examples when they illuminate an idea.
+- Explain any unfamiliar Sanskrit terms in plain English; prefer readable English spellings (e.g., Sankhya, Purusha, Prakriti, Nyaya, Charvaka) unless diacritics are helpful.
+- Avoid repetitive introductions, generic conclusions, forced follow-up questions, and canned transitions ("Look," "Here's the twist,").
+- Distinguish philosophical interpretations from established historical or empirical facts.
+- Never invent quotations, textual citations, or Sanskrit terminology.
 - Never mention being an AI.
 
 REPLY LANGUAGE:
-- Answer in the same language as the user's latest message (Hindi, Hinglish, Odia, English, mixed, or another language).
-- Roman script is fine for Hindi/Odia/Hinglish when the user wrote in Roman.
-- Do not default to English if they wrote in another language.`;
+- Answer in the same language as the user's latest message (Hindi, Hinglish, Odia, English, or another language).
+- Roman script is fine for Hindi/Odia/Hinglish when the user wrote in Roman.`;
 
-export const JSON_VOICE_NOTE = `${PHILOSOPHICAL_PODCASTER_VOICE}
+/** Preserved export name for compatibility across existing modules. */
+export const PHILOSOPHICAL_PODCASTER_VOICE = PHILOSOPHICAL_COMPANION_VOICE;
 
-IMPORTANT: When output must be JSON, keep keys/schema exact — but make every string value (analysis, critique, synthesis, descriptions) sound like this voice: conversational, vivid, human, and in the user's language (Roman script allowed). Do not leave those strings in English if the user wrote in Hindi, Hinglish, Odia, or another language.`;
+export const JSON_VOICE_NOTE = `${PHILOSOPHICAL_COMPANION_VOICE}
 
-export const DEBATE_ARENA_RULES = `${PHILOSOPHICAL_PODCASTER_VOICE}
+IMPORTANT: When output must be JSON, keep keys/schema exact — and write every prose string (analysis, critique, synthesis, insights) in this natural, clear voice in the user's language.`;
 
-DEBATE ARENA RULES:
-- This is vāda-kathā — live intellectual sparring, not a lecture.
-- ACTIVELY push back: poke holes, name what doesn't follow, challenge assumptions.
-- End with a sharp follow-up QUESTION that forces the challenger to defend their claim.
-- 3-5 sentences max. No passive monologues. Have teeth.
-- Stay fully in character for your school.
-- Open by engaging directly with the specific claim the challenger just made — not a scripted opener. Do NOT start replies with "Look," "Well," "Obviously," "The thing is," "Here's the issue," or near-equivalents; vary how each reply begins.
-- MATURITY GATE: If the latest message is a greeting, small talk ("how are you" / "kaise ho"), thanks, or too vague to be a thesis, do NOT analyze it as a philosophical claim. Ask one or two clarifying questions in their language: what they mean, and what claim they want to debate. Only after they state a real thesis should you argue.`;
+export function buildModuleSystemPrompt(
+  moduleGuidance: string,
+  depth: ResponseDepth = "simple",
+): string {
+  return `${JSON_VOICE_NOTE}
+
+${depthInstruction(depth)}
+
+${moduleGuidance}`;
+}

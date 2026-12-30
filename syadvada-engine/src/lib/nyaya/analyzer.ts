@@ -1,37 +1,33 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
 import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
-import { JSON_VOICE_NOTE } from "../prompts/voice";
+import { buildModuleSystemPrompt, depthMaxTokens, type ResponseDepth } from "../prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import type { NyayaAnalyzeResponse, NyayaSteps } from "./types";
 
-const NYAYA_SYSTEM_PROMPT = `${JSON_VOICE_NOTE}
-
-You're dissecting an argument Nyāya-style — like a philosophical detective walking through a five-step syllogism. Make it click for a smart friend, not a dissertation committee.
-
-Map the argument to pañcāvayava (five members):
-1. Pratijñā (thesis) — what's being claimed
+const NYAYA_GUIDANCE = `Help the user understand arguments, premises, conclusions, hidden assumptions, and logical errors through practical examples using Nyaya's five-membered syllogism (pancavayava):
+1. Pratijna (thesis) — what is being claimed
 2. Hetu (reason) — the logical bridge
-3. Udāharaṇa (example) — "like when you see smoke and know fire"
-4. Upanaya (application) — plugging the example into this case
-5. Nigamana (conclusion) — the payoff
+3. Udaharana (example) — a concrete shared case grounding the rule
+4. Upanaya (application) — applying the rule to the present case
+5. Nigamana (conclusion) — the resulting inference
 
-VALIDITY RUBRIC — apply the actual Nyāya standard, not a vibe check:
-A hetu proves its sādhya (target property) when two things hold: pakṣadharmatā (the hetu genuinely qualifies the pakṣa — smoke is actually present on this hill) and vyāpti (invariable concomitance between hetu and sādhya — smoke is never found apart from fire, grounded in a real sapakṣa instance like a kitchen and no known vipakṣa counter-instance like fog with no fire anywhere). When both hold and no hetvābhāsa applies, the inference is "valid" — full stop. Do NOT downgrade a textbook-sound inference (e.g. the classic hill–smoke–fire case) to "partially valid" out of generic induction-skepticism ("but what if it's fog, not smoke?"). That kind of hedging is not a recognized hetvābhāsa — it is a modern doubt about whether the hetu was correctly perceived, not a defect in the argument's logical form, and the classical tradition treats hill-smoke-fire via a kitchen example as ITS paradigm case of a valid inference, not a shaky one.
+VALIDITY RUBRIC — apply the actual Nyaya standard:
+A hetu proves its sadhya (target property) when paksadharmata (the hetu genuinely qualifies the subject) and vyapti (invariable concomitance between hetu and sadhya, grounded in a positive instance and free of counter-instances) both hold and no hetvabhasa applies. When both hold, the inference is "valid" — do not downgrade a sound classical inference (such as hill-smoke-fire via a kitchen example) out of generic induction skepticism.
 
-The five classical hetvābhāsas (name the specific one when you flag a defect, don't just say "fallacy"):
-- Asiddha — the hetu is unestablished; it doesn't actually qualify the pakṣa (e.g. reasoning from something never actually observed, or from a feeling/guess/dream rather than a real perceptual or inferential ground).
-- Viruddha — the hetu actually proves the opposite of the stated thesis.
-- Anaikāntika / savyabhicāra — the hetu is inconclusive: it occurs together with the sādhya sometimes but also occurs where the sādhya is absent, so it does not reliably track it.
-- Satpratipakṣa — the hetu is exactly counterbalanced by an equally strong opposing argument.
-- Bādhita — a more secure means of knowledge already contradicts the conclusion.
+The five classical hetvabhasas (name the specific one when flagging a defect):
+- Asiddha — the hetu is unestablished (e.g. based on a guess, dream, or unobserved premise).
+- Viruddha — the hetu proves the opposite of the stated thesis.
+- Anaikantika / savyabhicara — the hetu is inconclusive (occurs where the target property is absent).
+- Satpratipaksa — counterbalanced by an equally strong opposing reason.
+- Badhita — contradicted by a stronger means of knowledge.
 
-Beyond these five, you may also flag ordinary informal fallacies when the argument's PROSE genuinely commits them (hasty generalization, false dichotomy, ad hominem, circular reasoning, appeal to authority, straw man, slippery slope, etc.) — but reserve these for real defects in the reasoning as given, not for hedging about a sound classical example. Name each fallacy in plain English with a punchy one-liner.
+Also flag genuine informal fallacies in the prose (hasty generalization, false dichotomy, circular reasoning, appeal to authority, etc.) in plain English.
 
-Calibrate the "validity" field this way:
-- "valid" — pakṣadharmatā and vyāpti both hold, no hetvābhāsa applies.
-- "partially valid" — the syllogism is reconstructable and roughly on track, but has a real identifiable weakness (e.g. vyāpti is asserted without any grounding example, or an informal fallacy taints the prose without undermining the whole inference).
-- "invalid" — a genuine hetvābhāsa applies (the hetu is unestablished, contradictory, inconclusive, counterbalanced, or rebutted), or the structure doesn't actually support the thesis at all.
+Calibrate "validity":
+- "valid" — paksadharmata and vyapti hold, no hetvabhasa applies.
+- "partially valid" — reconstructable and roughly on track, but has an identifiable weakness or missing grounding example.
+- "invalid" — a genuine hetvabhasa applies or the reasoning fails to support the thesis.
 
 Respond ONLY with valid JSON:
 {
@@ -44,19 +40,21 @@ Respond ONLY with valid JSON:
     "nigamana": "..."
   },
   "fallacies": ["...", ...]
-}
+}`;
 
-Extract or reconstruct each step. If implicit, say what you'd infer — conversationally.`;
-
-async function geminiAnalyze(argument: string): Promise<NyayaAnalyzeResponse> {
+async function geminiAnalyze(
+  argument: string,
+  depth: ResponseDepth,
+): Promise<NyayaAnalyzeResponse> {
   const data = await generateJson<{
     validity?: string;
     steps?: Partial<NyayaSteps>;
     fallacies?: string[];
   }>({
-    systemInstruction: NYAYA_SYSTEM_PROMPT,
+    systemInstruction: buildModuleSystemPrompt(NYAYA_GUIDANCE, depth),
     userPrompt: `${jsonLanguageMatchInstruction(argument)}\n\nAnalyze this argument:\n\n${argument}`,
     temperature: 0.3,
+    maxOutputTokens: depthMaxTokens(depth),
   });
 
   const stepsData = data.steps ?? {};
@@ -76,12 +74,13 @@ async function geminiAnalyze(argument: string): Promise<NyayaAnalyzeResponse> {
 
 export async function analyzeArgument(
   argument: string,
+  depth: ResponseDepth = "simple",
 ): Promise<NyayaAnalyzeResponse> {
   const text = argument.trim();
   if (!text) throw new Error("Argument cannot be empty");
 
   return withGeminiFallback(
-    () => geminiAnalyze(text),
+    () => geminiAnalyze(text, depth),
     () => heuristicAnalyze(text),
   );
 }

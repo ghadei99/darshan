@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { analyzeArgument } from "@/lib/nyaya/analyzer";
+import { parseResponseDepth } from "@/lib/prompts/voice";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const argument = typeof body.argument === "string" ? body.argument : "";
+    const depth = parseResponseDepth(body.depth);
 
     if (!argument.trim()) {
       return NextResponse.json(
@@ -14,7 +16,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await analyzeArgument(argument);
+    const result = await analyzeArgument(argument, depth);
     return NextResponse.json(result);
   } catch (error) {
     const message =

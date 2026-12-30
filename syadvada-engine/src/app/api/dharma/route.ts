@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { analyzeDilemma } from "@/lib/dharma/analyzer";
+import { parseResponseDepth } from "@/lib/prompts/voice";
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,7 +34,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await analyzeDilemma(dilemma, optionA, optionB);
+    const depth = parseResponseDepth(body.depth);
+    const result = await analyzeDilemma(dilemma, optionA, optionB, depth);
     return NextResponse.json(result);
   } catch (error) {
     const message =

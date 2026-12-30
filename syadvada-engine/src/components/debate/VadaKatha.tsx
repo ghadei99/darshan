@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { VoiceInputButton } from "@/components/shared/VoiceInputButton";
+import { VoiceReadAloud } from "@/components/shared/VoiceReadAloud";
 import { warnIfHeuristicFallback } from "@/lib/utils/analyzer-diagnostics";
 import type {
   DebateConcludeResponse,
@@ -332,7 +334,11 @@ export function VadaKatha() {
             disabled={loading}
           />
 
-          <div className="mt-6 flex justify-center">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <VoiceInputButton
+              onTranscript={(t) => setInput((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t))}
+              disabled={loading}
+            />
             <button
               type="button"
               onClick={sendMessage}
@@ -423,6 +429,11 @@ export function VadaKatha() {
                     <p className="text-sm leading-relaxed text-body">
                       {msg.content}
                     </p>
+                    {msg.role === "opponent" && i === messages.length - 1 && (
+                      <div className="mt-2">
+                        <VoiceReadAloud text={msg.content} label="Listen" />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -503,6 +514,12 @@ export function VadaKatha() {
                   Send
                 </button>
               </div>
+              <div className="mt-2">
+                <VoiceInputButton
+                  onTranscript={(t) => setInput((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t))}
+                  disabled={loading || concluding}
+                />
+              </div>
             </div>
           )}
         </section>
@@ -538,47 +555,58 @@ export function VadaKatha() {
           </div>
 
           <div className="rounded-2xl suite-card p-6">
-            <h2 className="mb-3 font-serif text-lg text-accent-strong">
-              Verdict
-            </h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-serif text-lg text-accent-strong">
+                Verdict
+              </h2>
+              <VoiceReadAloud
+                text={`${summary.summary} ${summary.verdict}`}
+                label="Listen to verdict"
+              />
+            </div>
             <p className="text-sm leading-relaxed text-body">{summary.verdict}</p>
           </div>
 
           {summary.positions && (
-            <div className="rounded-2xl suite-card p-6 text-sm text-body space-y-2">
-              <p><strong>Original question:</strong> {summary.original_question}</p>
-              <p><strong>Challenger:</strong> {summary.positions.challenger}</p>
-              <p><strong>{opponent.label}:</strong> {summary.positions.philosopher}</p>
-              {summary.development && (
-                <>
-                  <p><strong>Challenger development:</strong> {summary.development.challenger}</p>
-                  <p><strong>{opponent.label} development:</strong> {summary.development.philosopher}</p>
-                </>
-              )}
-              {summary.admissions && summary.admissions.length > 0 && (
-                <p><strong>Explicit admissions:</strong> {summary.admissions.join(" · ")}</p>
-              )}
-              <p><strong>Concessions:</strong> {summary.concessions?.join(" · ") || "None recorded"}</p>
-              {summary.revisions && summary.revisions.length > 0 && (
-                <p><strong>Position revisions:</strong> {summary.revisions.join(" · ")}</p>
-              )}
-              <p><strong>Resolved:</strong> {summary.resolved_questions?.join(" · ") || "None established"}</p>
-              <p><strong>Unresolved:</strong> {summary.unresolved_questions?.join(" · ") || "No explicit open objection recorded"}</p>
-              <p><strong>Possible contradictions:</strong> {summary.contradictions?.join(" · ") || "None flagged"}</p>
-              {summary.remaining_disagreement && (
-                <p><strong>Remaining disagreement:</strong> {summary.remaining_disagreement}</p>
-              )}
-              {summary.reason_for_ending && (
-                <p><strong>Reason for ending:</strong> {summary.reason_for_ending}</p>
-              )}
-              {summary.strongest_arguments && summary.strongest_arguments.length > 0 && (
-                <p><strong>Strongest arguments:</strong> {summary.strongest_arguments.join(" · ")}</p>
-              )}
-              <div><strong>Further study:</strong> {summary.further_study?.map((entry) => {
-                const url = entry.match(/https:\/\/\S+$/)?.[0];
-                return <p key={entry}>{url ? <a className="text-accent-strong underline" href={url} target="_blank" rel="noopener noreferrer">{entry.slice(0, -url.length).replace(/:\s*$/, "")}</a> : entry}</p>;
-              })}</div>
-            </div>
+            <details className="rounded-2xl suite-card p-6 text-sm text-body">
+              <summary className="cursor-pointer font-serif text-base font-medium text-accent-strong">
+                Positions, Concessions &amp; Detailed Record
+              </summary>
+              <div className="mt-4 space-y-2">
+                <p><strong>Original question:</strong> {summary.original_question}</p>
+                <p><strong>Challenger:</strong> {summary.positions.challenger}</p>
+                <p><strong>{opponent.label}:</strong> {summary.positions.philosopher}</p>
+                {summary.development && (
+                  <>
+                    <p><strong>Challenger development:</strong> {summary.development.challenger}</p>
+                    <p><strong>{opponent.label} development:</strong> {summary.development.philosopher}</p>
+                  </>
+                )}
+                {summary.admissions && summary.admissions.length > 0 && (
+                  <p><strong>Explicit admissions:</strong> {summary.admissions.join(" · ")}</p>
+                )}
+                <p><strong>Concessions:</strong> {summary.concessions?.join(" · ") || "None recorded"}</p>
+                {summary.revisions && summary.revisions.length > 0 && (
+                  <p><strong>Position revisions:</strong> {summary.revisions.join(" · ")}</p>
+                )}
+                <p><strong>Resolved:</strong> {summary.resolved_questions?.join(" · ") || "None established"}</p>
+                <p><strong>Unresolved:</strong> {summary.unresolved_questions?.join(" · ") || "No explicit open objection recorded"}</p>
+                <p><strong>Possible contradictions:</strong> {summary.contradictions?.join(" · ") || "None flagged"}</p>
+                {summary.remaining_disagreement && (
+                  <p><strong>Remaining disagreement:</strong> {summary.remaining_disagreement}</p>
+                )}
+                {summary.reason_for_ending && (
+                  <p><strong>Reason for ending:</strong> {summary.reason_for_ending}</p>
+                )}
+                {summary.strongest_arguments && summary.strongest_arguments.length > 0 && (
+                  <p><strong>Strongest arguments:</strong> {summary.strongest_arguments.join(" · ")}</p>
+                )}
+                <div><strong>Further study:</strong> {summary.further_study?.map((entry) => {
+                  const url = entry.match(/https:\/\/\S+$/)?.[0];
+                  return <p key={entry}>{url ? <a className="text-accent-strong underline" href={url} target="_blank" rel="noopener noreferrer">{entry.slice(0, -url.length).replace(/:\s*$/, "")}</a> : entry}</p>;
+                })}</div>
+              </div>
+            </details>
           )}
 
           <div className="rounded-2xl suite-card p-6">

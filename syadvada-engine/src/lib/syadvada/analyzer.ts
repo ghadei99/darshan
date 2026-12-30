@@ -2,9 +2,10 @@ import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
 import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
 
+import { depthMaxTokens, type ResponseDepth } from "@/lib/prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import { parseInput } from "./input";
-import { SYADVADA_SYSTEM_PROMPT } from "./prompts";
+import { buildSyadvadaSystemPrompt } from "./prompts";
 import {
   AnalyzeResponse,
   PERSPECTIVE_IDS,
@@ -63,13 +64,17 @@ function normalizePerspectives(
   });
 }
 
-async function geminiAnalyze(statement: string): Promise<AnalyzeResponse> {
+async function geminiAnalyze(
+  statement: string,
+  depth: ResponseDepth,
+): Promise<AnalyzeResponse> {
   const data = await generateJson<{
     perspectives?: Array<{ id?: string; classical?: string; stakeholder?: string }>;
   }>({
-    systemInstruction: SYADVADA_SYSTEM_PROMPT,
+    systemInstruction: buildSyadvadaSystemPrompt(depth),
     userPrompt: buildUserPrompt(statement),
-    temperature: 0.55,
+    temperature: 0.5,
+    maxOutputTokens: depthMaxTokens(depth),
   });
 
   return {
@@ -79,14 +84,17 @@ async function geminiAnalyze(statement: string): Promise<AnalyzeResponse> {
   };
 }
 
-export async function analyzeStatement(statement: string): Promise<AnalyzeResponse> {
+export async function analyzeStatement(
+  statement: string,
+  depth: ResponseDepth = "simple",
+): Promise<AnalyzeResponse> {
   const text = statement.trim();
   if (!text) {
     throw new Error("Statement cannot be empty");
   }
 
   return withGeminiFallback(
-    () => geminiAnalyze(text),
+    () => geminiAnalyze(text, depth),
     () => heuristicAnalyze(text),
   );
 }

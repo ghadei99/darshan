@@ -9,134 +9,131 @@ import { WhyUseThis } from "./WhyUseThis";
 const modules = [
   {
     href: "/nyaya",
-    title: "Nyāya-Logic",
-    subtitle: "pañcāvayava · five-membered syllogism",
+    title: "Nyāya Logic",
+    subtitle: "Arguments & Reasoning",
     description:
-      "Classical syllogistic argument analysis through Pratijñā, Hetu, Udāharaṇa, Upanaya, and Nigamana — with hetvābhāsa fallacy detection.",
-    sanskrit: "प्रतिज्ञा · हेतु · उदाहरण · उपनय · निगमन",
-    accentClass: "module-accent--warm",
+      "Break down an argument into its claim, reason, and supporting example, and spot hidden assumptions or logical errors.",
+    example: "“The hill has fire because it has smoke, like a kitchen.”",
   },
   {
     href: "/pramana",
-    title: "Prāmāṇa Explorer",
-    subtitle: "pramāṇa · means of valid knowledge",
+    title: "Pramāṇa Explorer",
+    subtitle: "Sources of Knowledge",
     description:
-      "Identify how claims ground their truth — through perception, inference, comparison, or testimony — and assess epistemological strength.",
-    sanskrit: "प्रत्यक्ष · अनुमान · उपमान · शब्द",
-    accentClass: "module-accent--warm",
+      "Examine how a belief is justified—through direct perception, inference, analogy, or testimony—and compare how Indian schools judge it.",
+    example: "“We can know consciousness survives death through testimony.”",
   },
   {
     href: "/yoga-analyzer",
-    title: "Yoga-Sūtra Analyzer",
-    subtitle: "citta-vṛtti · mental fluctuations",
+    title: "Yoga-Sūtra Reflection",
+    subtitle: "Mind & Everyday Experience",
     description:
-      "Map emotional states to Patañjali's vṛttis and kleśas — with compassionate abhyāsa guidance for inner alignment.",
-    sanskrit: "चित्तवृत्ति · क्लेश · अभ्यास",
-    accentClass: "module-accent--yoga",
+      "Reflect on everyday mental habits through Patañjali’s framework of vṛttis and kleśas, offered strictly as philosophical reflection.",
+    example: "“I keep replaying yesterday’s argument and cannot focus today.”",
   },
   {
     href: "/dharma",
-    title: "Dharma Dilemma Solver",
-    subtitle: "puruṣārtha · four life goals",
+    title: "Dharma Dilemma",
+    subtitle: "Ethical Trade-offs",
     description:
-      "Resolve ethical crossroads through Dharma, Artha, Kāma, and Mokṣa — with a side-by-side comparison matrix and wise synthesis.",
-    sanskrit: "धर्म · अर्थ · काम · मोक्ष",
-    accentClass: "module-accent--warm",
+      "Weigh a difficult choice across duty, security, fulfillment, and inner freedom without being told a single moral answer.",
+    example: "“Take a stable corporate job or stay with a struggling family business?”",
   },
   {
     href: "/debate",
-    title: "Vāda-Katha",
-    subtitle: "vāda · classical debate arena",
+    title: "Vāda-Kathā",
+    subtitle: "Classical Debate Arena",
     description:
-      "Enter the philosophical arena — debate Cārvāka, Advaita, Nyāya, or Mādhyamika opponents in rigorous classical Indian disputation.",
-    sanskrit: "परिषद् · वितर्क · निग्रहस्थान",
-    accentClass: "module-accent--cool",
+      "Debate Cārvāka, Advaita Vedānta, Nyāya, or Mādhyamika opponents with live semantic tracking and an independent conclusion judge.",
+    example: "“Can inference yield valid knowledge independent of perception?”",
   },
   {
     href: "/syadvada",
-    title: "Syādvāda Engine",
-    subtitle: "Anekāntavāda · Syādvāda · Saptabhaṅgī",
+    title: "Syādvāda",
+    subtitle: "Conditional Perspectives",
     description:
-      "In the Jain philosophical framework, explore conditional predication (Syādvāda) and its sevenfold scheme (Saptabhaṅgī) — grounded in many-sidedness (Anekāntavāda).",
-    sanskrit: "अनेकान्तवाद · स्याद्वाद · सप्तभङ्गी",
-    accentClass: "module-accent--cool",
+      "Explore Jain many-sidedness (Anekāntavāda) by seeing the specific respects in which a claim holds, fails, or resists simple labels.",
+    example: "“Technology connects people while isolating them.”",
+  },
+  {
+    href: "/archive",
+    title: "Darśana Archive",
+    subtitle: "Glossary & Sources",
+    description:
+      "Browse classical terms, etymologies, school associations, related concepts, and primary/secondary references across all modules.",
+    example: "Search terms like vyāpti, avidyā, syādvāda, or puruṣārtha.",
   },
 ];
 
 export function LandingPage() {
   return (
-    <div className="relative mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <header className="relative mb-20 text-center">
-        <div className="mb-6 flex justify-center">
-          <DarshanaIcon size={72} />
+    <div className="relative mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
+      <header className="relative mb-16 text-center">
+        <div className="mb-5 flex justify-center">
+          <DarshanaIcon size={64} />
         </div>
-        <p className="mb-4 font-mono text-xs tracking-[0.35em] text-accent/80 uppercase">
-          Classical Indian Epistemology
+        <p className="mb-3 font-mono text-xs tracking-[0.28em] text-accent uppercase">
+          Classical Indian Philosophy
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-heading sm:text-6xl">
-          Darshana{" "}
-          <span className="text-accent">Suite</span>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-heading sm:text-5xl">
+          Darshana <span className="text-accent">Suite</span>
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-          A growing collection of reasoning tools drawn from the classical
-          darśanas — syllogistic analysis, conditional logic, and other
-          philosophical lenses — gathered in one calm, contemplative
-          workspace.
+        <p className="mx-auto mt-5 max-w-2xl font-serif text-lg leading-relaxed text-muted">
+          A thoughtful companion for examining arguments, weighing ethical
+          dilemmas, exploring sources of knowledge, and debating classical
+          Indian philosophical traditions.
         </p>
       </header>
 
-      <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map((mod) => (
           <Link
             key={mod.href}
             href={mod.href}
-            className="group relative overflow-hidden rounded-3xl suite-card p-8 transition-all duration-500 hover:shadow-[var(--card-hover-shadow)]"
+            className="group flex flex-col justify-between rounded-2xl suite-card p-6 transition-all duration-300 hover:border-border-hover hover:shadow-[var(--card-hover-shadow)]"
           >
-            <div
-              className={`pointer-events-none absolute inset-0 module-accent ${mod.accentClass} opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
-            />
-            <div className="relative">
-              <p className="font-mono text-xs tracking-[0.25em] text-accent/90 uppercase">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.2em] text-accent uppercase">
                 {mod.subtitle}
               </p>
-              <h2 className="mt-3 text-2xl font-medium text-heading transition-colors group-hover:text-accent-strong">
+              <h2 className="mt-2 font-serif text-xl font-semibold text-heading transition-colors group-hover:text-accent-strong">
                 {mod.title}
               </h2>
-              <p className="mt-4 text-[15px] leading-relaxed text-muted">
+              <p className="mt-3 text-sm leading-relaxed text-body">
                 {mod.description}
               </p>
-              <p className="mt-4 font-mono text-xs text-subtle">
-                {mod.sanskrit}
+              <p className="mt-3 rounded-xl border border-border bg-surface px-3 py-2 text-xs italic text-muted">
+                {mod.example}
               </p>
-              <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-accent transition-colors group-hover:text-accent-strong">
-                Enter module
-                <svg
-                  className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M13 7l5 5m0 0l-5 5m5-5H6"
-                  />
-                </svg>
-              </span>
             </div>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors group-hover:text-accent-strong">
+              Open tool
+              <svg
+                className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M13 7l5 5m0 0l-5 5m5-5H6"
+                />
+              </svg>
+            </span>
           </Link>
         ))}
       </div>
 
-      <div className="mt-24">
+      <div className="mt-20">
         <HowToUse />
         <WhyUseThis />
         <AuthorityAwareness />
         <DiacriticsNote />
       </div>
 
-      <footer className="text-center text-xs text-subtle">
+      <footer className="mt-10 text-center text-xs text-subtle">
         Multiple valid standpoints · No single perspective exhausts reality
       </footer>
     </div>

@@ -17,12 +17,12 @@ import { ThemeToggle } from "./ThemeToggle";
  */
 const links = [
   { href: "/", label: "Home", key: "home" },
-  { href: "/nyaya", label: "Nyāya-Logic", key: "nyaya" },
-  { href: "/pramana", label: "Prāmāṇa Explorer", key: "pramana" },
-  { href: "/yoga-analyzer", label: "Yoga-Sūtra", key: "yoga" },
+  { href: "/nyaya", label: "Nyāya", key: "nyaya" },
+  { href: "/pramana", label: "Pramāṇa", key: "pramana" },
+  { href: "/yoga-analyzer", label: "Yoga", key: "yoga" },
   { href: "/dharma", label: "Dharma", key: "dharma" },
-  { href: "/debate", label: "Vāda-Katha", key: "debate" },
-  { href: "/syadvada", label: "Syādvāda Engine", key: "syadvada" },
+  { href: "/debate", label: "Vāda-Kathā", key: "debate" },
+  { href: "/syadvada", label: "Syādvāda", key: "syadvada" },
   { href: "/archive", label: "Archive", key: "archive" },
 ];
 

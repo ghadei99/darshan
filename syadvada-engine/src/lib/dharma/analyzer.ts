@@ -1,7 +1,7 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
 import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
-import { JSON_VOICE_NOTE } from "../prompts/voice";
+import { buildModuleSystemPrompt, depthMaxTokens, type ResponseDepth } from "../prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import type {
   DharmaAnalyzeResponse,
@@ -9,19 +9,19 @@ import type {
   PurusharthaImpact,
 } from "./types";
 
-const DHARMA_SYSTEM_PROMPT = `${JSON_VOICE_NOTE}
+const DHARMA_GUIDANCE = `Explore ethical dilemmas through the four Purusharthas (aims of human life): Dharma (duty/responsibility), Artha (material security/means), Kama (fulfillment/well-being), and Moksha (inner freedom/detachment).
 
-You're helping someone think through a real-life dilemma — not preaching, not judging. Like a wise friend who knows the four Puruṣārthas (life goals): Dharma (duty), Artha (security/success), Kāma (fulfillment), Mokṣa (freedom/liberation).
+CRITICAL PRINCIPLE: Present genuine trade-offs across multiple philosophical perspectives without imposing a single moral or religious conclusion. Respect the user's agency.
 
-For each of two options, score each puruṣārtha:
+For each of the two options, score each Purushartha:
 - short_term: 0-1
-- long_term: 0-1  
-- analysis: 1-2 sentences — conversational, honest about trade-offs
+- long_term: 0-1
+- analysis: concise, honest trade-off analysis
 
-Also:
+Also provide:
 - dominant_tension: e.g. "Dharma vs Artha"
-- synthesis: 3-4 sentences — "Here's the twist..." energy, Gītā wisdom welcome but not stuffy
-- recommendation: 2-3 sentences — wise, non-prescriptive, human
+- synthesis: balanced multi-perspective reflection on the core tension
+- recommendation: non-prescriptive clarifying questions or principles to weigh (never command one choice)
 
 Respond ONLY with valid JSON:
 {
@@ -33,7 +33,7 @@ Respond ONLY with valid JSON:
       "kama": { "short_term": 0.3, "long_term": 0.4, "analysis": "..." },
       "moksha": { "short_term": 0.2, "long_term": 0.3, "analysis": "..." }
     },
-    "option_b": { ... same structure ... }
+    "option_b": { ... }
   },
   "synthesis": "...",
   "recommendation": "..."
@@ -81,11 +81,13 @@ async function geminiAnalyze(
   dilemma: string,
   optionA: string,
   optionB: string,
+  depth: ResponseDepth,
 ): Promise<DharmaAnalyzeResponse> {
   const data = await generateJson<Partial<DharmaAnalyzeResponse>>({
-    systemInstruction: DHARMA_SYSTEM_PROMPT,
+    systemInstruction: buildModuleSystemPrompt(DHARMA_GUIDANCE, depth),
     userPrompt: `${jsonLanguageMatchInstruction(`${dilemma}\n${optionA}\n${optionB}`)}\n\nDilemma: ${dilemma}\n\nOption A: ${optionA}\n\nOption B: ${optionB}`,
     temperature: 0.4,
+    maxOutputTokens: depthMaxTokens(depth),
   });
 
   return normalizeResponse(dilemma.trim(), optionA.trim(), optionB.trim(), data);
@@ -95,6 +97,7 @@ export async function analyzeDilemma(
   dilemma: string,
   optionA: string,
   optionB: string,
+  depth: ResponseDepth = "simple",
 ): Promise<DharmaAnalyzeResponse> {
   const d = dilemma.trim();
   const a = optionA.trim();
@@ -104,7 +107,7 @@ export async function analyzeDilemma(
   if (!a || !b) throw new Error("Both options are required");
 
   return withGeminiFallback(
-    () => geminiAnalyze(d, a, b),
+    () => geminiAnalyze(d, a, b, depth),
     () => heuristicAnalyze(d, a, b),
   );
 }

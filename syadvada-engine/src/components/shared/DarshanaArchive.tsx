@@ -2,12 +2,23 @@
 
 import { useMemo, useState } from "react";
 
-import { ARCHIVE_TERMS, TOOL_TAGS, type ToolTag } from "@/lib/archive/terms";
+import {
+  ARCHIVE_TERMS,
+  getRelatedTerms,
+  SCHOOL_SOURCES,
+  SCHOOL_TAGS,
+  TOOL_TAGS,
+  type DarshanaSchool,
+  type ToolTag,
+} from "@/lib/archive/terms";
 import { DiacriticsNote } from "./DiacriticsNote";
 
 export function DarshanaArchive() {
   const [query, setQuery] = useState("");
   const [toolFilter, setToolFilter] = useState<ToolTag | "all">("all");
+  const [schoolFilter, setSchoolFilter] = useState<DarshanaSchool | "all">(
+    "all",
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -15,6 +26,9 @@ export function DarshanaArchive() {
       const matchesTool =
         toolFilter === "all" || term.tools.includes(toolFilter);
       if (!matchesTool) return false;
+      const matchesSchool =
+        schoolFilter === "all" || term.school === schoolFilter;
+      if (!matchesSchool) return false;
       if (!q) return true;
       return (
         term.transliteration.toLowerCase().includes(q) ||
@@ -25,7 +39,7 @@ export function DarshanaArchive() {
         term.tools.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [query, toolFilter]);
+  }, [query, toolFilter, schoolFilter]);
 
   return (
     <div className="archive relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
@@ -37,8 +51,8 @@ export function DarshanaArchive() {
           Darśana Archive
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base text-muted">
-          A searchable glossary of classical Indian philosophical terms used
-          across the Darshana Suite tools.
+          A searchable glossary of classical Indian philosophical terms, school
+          associations, related concepts, and reference sources.
         </p>
       </header>
 
@@ -50,40 +64,21 @@ export function DarshanaArchive() {
           <p>
             Each term in this archive connects to one or more tools in the
             suite. When you encounter unfamiliar Sanskrit in your analysis,
-            return here to clarify meaning and context.
+            return here to clarify meaning, tradition, and related concepts.
           </p>
-          <ul className="ml-4 list-disc space-y-2 text-muted">
-            <li>
-              <strong className="text-body">Nyāya-Logic</strong> — use
-              Pratijñā, Hetu, Udāharaṇa, Upanaya, Nigamana, and Hetvābhāsa
-              entries when interpreting syllogism steps and fallacy flags.
-            </li>
-            <li>
-              <strong className="text-body">Syādvāda Engine</strong> — refer to
-              Anekāntavāda (many-sidedness), Syādvāda (conditional predication),
-              and Saptabhaṅgī (the sevenfold scheme) as related but distinct ideas.
-            </li>
-            <li>
-              <strong className="text-body">Other tools</strong> — Prāmāṇa,
-              Citta-Vṛtti, Kleśa, and Puruṣārtha entries apply to the Prāmāṇa
-              Explorer, Yoga-Sūtra Analyzer, and Dharma Dilemma Solver
-              respectively.
-            </li>
-          </ul>
           <p className="border-t border-accent/15 pt-3 text-xs text-subtle">
             Each definition below is a working gloss, not the complete
-            meaning. A single English phrase never fully captures a Sanskrit
-            philosophical term, and different schools — Nyāya, Sāṅkhya-Yoga,
-            Mīmāṃsā, Vedānta, Jain, and others — often use the same word with
-            real differences in scope.
+            meaning. Different schools — Nyāya, Sāṅkhya-Yoga, Mīmāṃsā,
+            Vedānta, and Jain — often use the same word with real differences
+            in scope.
           </p>
         </div>
       </section>
 
       <DiacriticsNote />
 
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1">
+      <div className="mb-6 space-y-4">
+        <div className="relative">
           <svg
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle"
             fill="none"
@@ -107,11 +102,15 @@ export function DarshanaArchive() {
             aria-label="Search archive terms"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-subtle">
+            Tool:
+          </span>
           <button
             type="button"
             onClick={() => setToolFilter("all")}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               toolFilter === "all"
                 ? "bg-accent-muted text-accent-strong"
                 : "text-muted hover:text-body"
@@ -124,13 +123,44 @@ export function DarshanaArchive() {
               key={tag}
               type="button"
               onClick={() => setToolFilter(tag)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 toolFilter === tag
                   ? "bg-accent-muted text-accent-strong"
                   : "text-muted hover:text-body"
               }`}
             >
               {tag}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-subtle">
+            School:
+          </span>
+          <button
+            type="button"
+            onClick={() => setSchoolFilter("all")}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+              schoolFilter === "all"
+                ? "bg-accent-muted text-accent-strong"
+                : "text-muted hover:text-body"
+            }`}
+          >
+            All Schools
+          </button>
+          {SCHOOL_TAGS.map((school) => (
+            <button
+              key={school}
+              type="button"
+              onClick={() => setSchoolFilter(school)}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                schoolFilter === school
+                  ? "bg-accent-muted text-accent-strong"
+                  : "text-muted hover:text-body"
+              }`}
+            >
+              {school}
             </button>
           ))}
         </div>
@@ -146,44 +176,85 @@ export function DarshanaArchive() {
         </p>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((term) => (
-            <article
-              key={term.id}
-              className="archive-card rounded-2xl suite-card p-5 transition-shadow hover:shadow-[var(--card-hover-shadow)]"
-            >
-              <p className="mb-1 font-serif text-2xl text-heading">
-                {term.devanagari}
-              </p>
-              <p className="mb-3 font-mono text-sm font-medium text-accent-strong">
-                {term.transliteration}
-              </p>
+          {filtered.map((term) => {
+            const related = getRelatedTerms(term);
+            const source = SCHOOL_SOURCES[term.school];
+            return (
+              <article
+                key={term.id}
+                className="archive-card flex flex-col justify-between rounded-2xl suite-card p-5 transition-shadow hover:shadow-[var(--card-hover-shadow)]"
+              >
+                <div>
+                  <p className="mb-1 font-serif text-2xl text-heading">
+                    {term.devanagari}
+                  </p>
+                  <p className="mb-3 font-mono text-sm font-medium text-accent-strong">
+                    {term.transliteration}
+                  </p>
 
-              <div className="mb-3 flex flex-wrap gap-1.5">
-                <span className="archive-badge rounded px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider">
-                  {term.school}
-                </span>
-                {term.tools.map((tool) => (
-                  <span
-                    key={tool}
-                    className="rounded bg-border/60 px-2 py-0.5 font-mono text-[10px] text-subtle"
-                  >
-                    {tool}
-                  </span>
-                ))}
-              </div>
+                  <div className="mb-3 flex flex-wrap gap-1.5">
+                    <span className="archive-badge rounded px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider">
+                      {term.school}
+                    </span>
+                    {term.tools.map((tool) => (
+                      <span
+                        key={tool}
+                        className="rounded bg-border/60 px-2 py-0.5 font-mono text-[10px] text-subtle"
+                      >
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
 
-              <p className="mb-3 text-xs leading-relaxed text-muted italic">
-                <span className="font-medium not-italic text-body">
-                  Etymology:{" "}
-                </span>
-                {term.etymology}
-              </p>
+                  <p className="mb-3 text-xs leading-relaxed text-muted italic">
+                    <span className="font-medium not-italic text-body">
+                      Etymology:{" "}
+                    </span>
+                    {term.etymology}
+                  </p>
 
-              <p className="text-sm leading-relaxed text-body">
-                {term.definition}
-              </p>
-            </article>
-          ))}
+                  <p className="text-sm leading-relaxed text-body">
+                    {term.definition}
+                  </p>
+                </div>
+
+                <div className="mt-4 space-y-2 border-t border-border pt-3">
+                  {related.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="text-subtle">Related:</span>
+                      {related.map((rel) => (
+                        <button
+                          key={rel.id}
+                          type="button"
+                          onClick={() => {
+                            setToolFilter("all");
+                            setSchoolFilter("all");
+                            setQuery(rel.transliteration);
+                          }}
+                          className="rounded-full border border-border px-2 py-0.5 text-[11px] text-accent transition-colors hover:border-border-hover hover:text-accent-strong"
+                        >
+                          {rel.transliteration}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {source && (
+                    <p className="text-[11px] text-subtle">
+                      Source:{" "}
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-accent underline hover:text-accent-strong"
+                      >
+                        {source.label}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 

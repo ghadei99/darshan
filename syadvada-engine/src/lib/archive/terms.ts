@@ -23,6 +23,7 @@ export interface ArchiveTerm {
   school: DarshanaSchool;
   tools: ToolTag[];
   definition: string;
+  related?: string[];
 }
 
 export const ARCHIVE_TERMS: ArchiveTerm[] = [
@@ -302,3 +303,59 @@ export const TOOL_TAGS: ToolTag[] = [
   "Dharma Solver",
   "General",
 ];
+
+export const SCHOOL_TAGS: DarshanaSchool[] = [
+  "Nyāya",
+  "Jain",
+  "Sāṅkhya-Yoga",
+  "Mīmāṃsā",
+  "Vedānta",
+  "Ethics",
+  "General",
+];
+
+export const SCHOOL_SOURCES: Record<
+  DarshanaSchool,
+  { label: string; url: string }
+> = {
+  Nyāya: {
+    label: "IEP: Nyāya Philosophy",
+    url: "https://iep.utm.edu/nyaya/",
+  },
+  Jain: {
+    label: "IEP: Jain Philosophy & Anekāntavāda",
+    url: "https://iep.utm.edu/jain/",
+  },
+  "Sāṅkhya-Yoga": {
+    label: "SEP: Yoga Philosophy",
+    url: "https://plato.stanford.edu/entries/yoga/",
+  },
+  Mīmāṃsā: {
+    label: "SEP: Epistemology in Classical Indian Philosophy",
+    url: "https://plato.stanford.edu/entries/epistemology-india/",
+  },
+  Vedānta: {
+    label: "SEP: Śaṅkara / Vedānta",
+    url: "https://plato.stanford.edu/entries/shankara/",
+  },
+  Ethics: {
+    label: "SEP: Ethics in Indian Philosophy",
+    url: "https://plato.stanford.edu/entries/ethics-indian-buddhism/",
+  },
+  General: {
+    label: "SEP: Epistemology in Classical Indian Philosophy",
+    url: "https://plato.stanford.edu/entries/epistemology-india/",
+  },
+};
+
+export function getRelatedTerms(term: ArchiveTerm): ArchiveTerm[] {
+  if (term.related && term.related.length > 0) {
+    return ARCHIVE_TERMS.filter((t) => term.related!.includes(t.id));
+  }
+  return ARCHIVE_TERMS.filter(
+    (t) =>
+      t.id !== term.id &&
+      (t.school === term.school ||
+        t.tools.some((tool) => term.tools.includes(tool))),
+  ).slice(0, 3);
+}

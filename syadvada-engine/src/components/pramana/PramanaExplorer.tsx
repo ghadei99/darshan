@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { UPAMANA_GAVAYA_EXAMPLE } from "@/lib/archive/terms";
+import { ResponseDepthSelector } from "@/components/shared/ResponseDepthSelector";
 import { ResultProvenance } from "@/components/shared/ResultProvenance";
+import { VoiceInputButton } from "@/components/shared/VoiceInputButton";
+import { VoiceReadAloud } from "@/components/shared/VoiceReadAloud";
 import { warnIfHeuristicFallback } from "@/lib/utils/analyzer-diagnostics";
 import type { PramanaAnalyzeResponse, PramanaId } from "@/lib/pramana/types";
+import type { ResponseDepth } from "@/lib/prompts/voice";
 import { PRAMANA_META } from "@/lib/pramana/types";
 
 const EXAMPLES = [
@@ -48,10 +52,12 @@ function strengthColor(pct: number): string {
 
 export function PramanaExplorer() {
   const [claim, setClaim] = useState("");
+  const [depth, setDepth] = useState<ResponseDepth>("simple");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PramanaAnalyzeResponse | null>(null);
   const [examplesOpen, setExamplesOpen] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   async function handleAnalyze() {
     const text = claim.trim();
@@ -59,6 +65,10 @@ export function PramanaExplorer() {
       setError("Please enter a claim to analyze.");
       return;
     }
+    if (loading) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setLoading(true);
     setError(null);
@@ -67,7 +77,8 @@ export function PramanaExplorer() {
       const response = await fetch("/api/pramana", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ claim: text }),
+        body: JSON.stringify({ claim: text, depth }),
+        signal: controller.signal,
       });
 
       const data = await response.json();
@@ -203,6 +214,14 @@ export function PramanaExplorer() {
           disabled={loading}
         />
 
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <VoiceInputButton
+            onTranscript={(t) => setClaim((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t))}
+            disabled={loading}
+          />
+          <ResponseDepthSelector value={depth} onChange={setDepth} disabled={loading} />
+        </div>
+
         <div className="mt-6 flex justify-center sm:justify-end">
           <button
             type="button"
@@ -244,6 +263,12 @@ export function PramanaExplorer() {
             <p className="mt-1 font-mono text-sm text-muted">
               {dominantMeta.sanskrit} · {dominantMeta.description}
             </p>
+            <div className="mt-4 flex justify-center">
+              <VoiceReadAloud
+                text={`Dominant pramana: ${dominantMeta.label}. ${result.philosophical_critique}`}
+                label="Listen to critique"
+              />
+            </div>
           </div>
 
           <div className="rounded-2xl suite-card p-6">

@@ -1,7 +1,7 @@
 import { generateJson } from "@/lib/ai/generate";
 import { withGeminiFallback } from "@/lib/ai/fallback/with-gemini-fallback";
 import { jsonLanguageMatchInstruction } from "@/lib/language/reply-language";
-import { JSON_VOICE_NOTE } from "../prompts/voice";
+import { buildModuleSystemPrompt, depthMaxTokens, type ResponseDepth } from "../prompts/voice";
 import { heuristicAnalyze } from "./heuristic";
 import type {
   KleshaId,
@@ -10,23 +10,21 @@ import type {
   YogaAnalyzeResponse,
 } from "./types";
 
-const YOGA_SYSTEM_PROMPT = `${JSON_VOICE_NOTE}
+const YOGA_GUIDANCE = `Connect Patanjali's Yoga Sutra framework with the user's everyday experience thoughtfully and compassionately.
+CRITICAL BOUNDARY: Present this strictly as philosophical reflection, never as medical, clinical, or psychological diagnosis or therapy.
 
-You're reading someone's emotional journal like a wise, warm Yoga Sūtra guide — not clinical, not preachy. Think compassionate friend who's studied Patañjali.
+Map their reflection through:
+- Citta-Vrittis (mental fluctuations): pramana, viparyaya, vikalpa, nidra, smriti
+- Klesas (root afflictions): avidya, asmita, raga, dvesha, abhinivesha
 
-Map their inner weather through:
+For each: detected (boolean), intensity (0-1), insight (specific to their words, plain English).
 
-**Citta-Vṛttis (mental fluctuations):** pramana, viparyaya, vikalpa, nidra, smriti
-**Kleśas (root afflictions):** avidya, asmita, raga, dvesha, abhinivesha
-
-For each: detected (bool), intensity (0-1), insight (1-2 sentences — human, specific to THEIR words)
-
-Also:
+Also provide:
 - dominant_vritti, dominant_klesha
-- vritti_summary, klesha_summary (1 sentence each — conversational)
-- abhyasa.practices: 3-5 practices with name, sanskrit, description (practical, not preachy)
-- abhyasa.philosophical_alignment: 2-3 sentences tying to Yoga Sūtra — vivid
-- abhyasa.psychological_insight: 2-3 sentences — modern psychology meets ancient wisdom, compassionate
+- vritti_summary, klesha_summary (clear, concise summary)
+- abhyasa.practices: 3-4 practical, grounded reflective practices (name, sanskrit, description)
+- abhyasa.philosophical_alignment: how this connects to Patanjali's framework (clearly framed as philosophical interpretation)
+- abhyasa.psychological_insight: everyday experiential insight without clinical/medical claims
 
 Respond ONLY with valid JSON matching the expected schema.`;
 
@@ -88,11 +86,15 @@ function normalizeResponse(
   };
 }
 
-async function geminiAnalyze(journal: string): Promise<YogaAnalyzeResponse> {
+async function geminiAnalyze(
+  journal: string,
+  depth: ResponseDepth,
+): Promise<YogaAnalyzeResponse> {
   const data = await generateJson<Partial<YogaAnalyzeResponse>>({
-    systemInstruction: YOGA_SYSTEM_PROMPT,
-    userPrompt: `${jsonLanguageMatchInstruction(journal)}\n\nAnalyze this emotional journal entry:\n\n${journal}`,
+    systemInstruction: buildModuleSystemPrompt(YOGA_GUIDANCE, depth),
+    userPrompt: `${jsonLanguageMatchInstruction(journal)}\n\nAnalyze this reflection:\n\n${journal}`,
     temperature: 0.4,
+    maxOutputTokens: depthMaxTokens(depth),
   });
 
   return normalizeResponse(journal.trim(), data);
@@ -100,12 +102,13 @@ async function geminiAnalyze(journal: string): Promise<YogaAnalyzeResponse> {
 
 export async function analyzeJournal(
   journal: string,
+  depth: ResponseDepth = "simple",
 ): Promise<YogaAnalyzeResponse> {
   const text = journal.trim();
   if (!text) throw new Error("Journal entry cannot be empty");
 
   return withGeminiFallback(
-    () => geminiAnalyze(text),
+    () => geminiAnalyze(text, depth),
     () => heuristicAnalyze(text),
   );
 }
