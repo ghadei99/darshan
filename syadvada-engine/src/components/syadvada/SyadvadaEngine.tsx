@@ -110,9 +110,8 @@ export function SyadvadaEngine() {
         <p className="mb-3 font-mono text-xs tracking-[0.3em] text-accent/80 uppercase">
           Syādvāda · Saptabhaṅgī
         </p>
-        <h1 className="text-4xl font-light tracking-tight text-heading sm:text-5xl">
-          Syādvāda{" "}
-          <span className="text-accent">Engine</span>
+        <h1 className="font-serif text-4xl font-semibold tracking-wide text-accent-strong sm:text-5xl">
+          Syādvāda Engine
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base text-muted">
           In the Jain philosophical framework, apply conditional predication

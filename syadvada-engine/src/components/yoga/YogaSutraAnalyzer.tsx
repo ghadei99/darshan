@@ -107,7 +107,7 @@ export function YogaSutraAnalyzer() {
   return (
     <div className="yoga-analyzer relative mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <header className="relative mb-12 text-center">
-        <p className="mb-3 font-mono text-xs tracking-[0.3em] text-indigo-400/90 uppercase">
+        <p className="mb-3 font-mono text-xs tracking-[0.3em] text-accent/80 uppercase">
           yoga-sūtra · citta-vṛtti analysis
         </p>
         <h1 className="font-serif text-4xl font-semibold tracking-wide text-accent-strong sm:text-5xl">

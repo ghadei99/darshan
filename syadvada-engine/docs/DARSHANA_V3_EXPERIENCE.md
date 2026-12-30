@@ -38,4 +38,8 @@ Branch: `feat/darshana-experience-v3` (branched from `04611d3` on `feat/debate-s
 - `npx tsc --noEmit`: passed.
 - `npm run lint`: passed.
 - `npm run build`: passed.
-- **Browser / Live Preview limitations**: No Playwright/Puppeteer or authenticated Vercel Preview bypass token is available in this environment, so live browser screenshots and live microphone/audio hardware verification were not run here; unit tests verify voice logic against mocked browser speech APIs.
+- **Playwright Browser Verification** (`1280×800` desktop light/dark + `390×844` mobile across all 8 routes):
+  - Zero console/page errors and zero horizontal overflow (`scrollWidth === innerWidth`) across all 8 pages on both desktop and mobile.
+  - Visual screenshot inspection caught a semi-transparent mobile navigation drawer background causing text bleed-through, an orphan 7th card on the homepage grid, and inconsistent heading typography on `Syādvāda` / `Yoga-Sūtra`; all three were fixed and re-verified via Playwright.
+  - Confirmed interactive depth selector (`Simple`/`Detailed`/`Scholarly`), archive school/tool filters, mobile nav drawer, and light/dark theme toggle across all 8 pages.
+- **Voice & Live AI Notes**: Automated tests cover mocked browser speech APIs (`SpeechRecognition` / `SpeechSynthesis`) and Sanskrit phonetic normalization; real microphone hardware and audible TTS output require interactive user testing.

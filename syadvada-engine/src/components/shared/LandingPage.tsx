@@ -90,7 +90,9 @@ export function LandingPage() {
           <Link
             key={mod.href}
             href={mod.href}
-            className="group flex flex-col justify-between rounded-2xl suite-card p-6 transition-all duration-300 hover:border-border-hover hover:shadow-[var(--card-hover-shadow)]"
+            className={`group flex flex-col justify-between rounded-2xl suite-card p-6 transition-all duration-300 hover:border-border-hover hover:shadow-[var(--card-hover-shadow)] ${
+              mod.href === "/archive" ? "sm:col-span-2 lg:col-span-3" : ""
+            }`}
           >
             <div>
               <p className="font-mono text-[11px] tracking-[0.2em] text-accent uppercase">
