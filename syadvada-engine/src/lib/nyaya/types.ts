@@ -12,4 +12,5 @@ export interface NyayaAnalyzeResponse extends AnalyzerMeta {
   validity: string;
   steps: NyayaSteps;
   fallacies: string[];
+  explanation?: string;
 }

@@ -240,9 +240,14 @@ export function NyayaLogic() {
             >
               {result.validity}
             </p>
+            {result.explanation && (
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-body">
+                {result.explanation}
+              </p>
+            )}
             <div className="mt-4 flex justify-center">
               <VoiceReadAloud
-                text={`Validity: ${result.validity}. Thesis: ${result.steps.pratijna}. Reason: ${result.steps.hetu}. Example: ${result.steps.udaharana}. Application: ${result.steps.upanaya}. Conclusion: ${result.steps.nigamana}.`}
+                text={`Validity: ${result.validity}. ${result.explanation ?? ""} Thesis: ${result.steps.pratijna}. Reason: ${result.steps.hetu}. Example: ${result.steps.udaharana}. Application: ${result.steps.upanaya}. Conclusion: ${result.steps.nigamana}.`}
                 label="Listen to analysis"
               />
             </div>

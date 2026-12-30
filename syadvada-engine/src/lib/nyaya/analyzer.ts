@@ -32,6 +32,7 @@ Calibrate "validity":
 Respond ONLY with valid JSON:
 {
   "validity": "valid" | "partially valid" | "invalid",
+  "explanation": "Direct, depth-appropriate explanation of why the argument holds or breaks down, with practical examples (and classical Nyaya distinctions / Nyaya Sutra context in Detailed and Scholarly modes).",
   "steps": {
     "pratijna": "...",
     "hetu": "...",
@@ -48,6 +49,7 @@ async function geminiAnalyze(
 ): Promise<NyayaAnalyzeResponse> {
   const data = await generateJson<{
     validity?: string;
+    explanation?: string;
     steps?: Partial<NyayaSteps>;
     fallacies?: string[];
   }>({
@@ -68,6 +70,7 @@ async function geminiAnalyze(
       nigamana: stepsData.nigamana ?? "[Unidentified]",
     },
     fallacies: data.fallacies ?? [],
+    explanation: typeof data.explanation === "string" && data.explanation.trim() ? data.explanation.trim() : undefined,
     analyzer: "gemini",
   };
 }

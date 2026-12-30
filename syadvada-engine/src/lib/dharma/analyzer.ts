@@ -23,9 +23,11 @@ Also provide:
 - synthesis: balanced multi-perspective reflection on the core tension
 - recommendation: non-prescriptive clarifying questions or principles to weigh (never command one choice)
 
-Respond ONLY with valid JSON:
+Respond ONLY with valid JSON containing ALL top-level keys below (never omit synthesis or recommendation):
 {
   "dominant_tension": "Dharma vs Artha",
+  "synthesis": "...",
+  "recommendation": "...",
   "matrix": {
     "option_a": {
       "dharma": { "short_term": 0.4, "long_term": 0.5, "analysis": "..." },
@@ -33,10 +35,13 @@ Respond ONLY with valid JSON:
       "kama": { "short_term": 0.3, "long_term": 0.4, "analysis": "..." },
       "moksha": { "short_term": 0.2, "long_term": 0.3, "analysis": "..." }
     },
-    "option_b": { ... }
-  },
-  "synthesis": "...",
-  "recommendation": "..."
+    "option_b": {
+      "dharma": { "short_term": 0.8, "long_term": 0.9, "analysis": "..." },
+      "artha": { "short_term": 0.3, "long_term": 0.5, "analysis": "..." },
+      "kama": { "short_term": 0.4, "long_term": 0.5, "analysis": "..." },
+      "moksha": { "short_term": 0.6, "long_term": 0.7, "analysis": "..." }
+    }
+  }
 }`;
 
 function normalizeImpact(raw: Partial<PurusharthaImpact> | undefined): PurusharthaImpact {

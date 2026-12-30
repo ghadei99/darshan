@@ -48,7 +48,7 @@ export const PHILOSOPHICAL_PODCASTER_VOICE = PHILOSOPHICAL_COMPANION_VOICE;
 
 export const JSON_VOICE_NOTE = `${PHILOSOPHICAL_COMPANION_VOICE}
 
-IMPORTANT: When output must be JSON, keep keys/schema exact — and write every prose string (analysis, critique, synthesis, insights) in this natural, clear voice in the user's language.`;
+IMPORTANT: When output must be JSON, keep keys/schema exact — and write every prose string (analysis, critique, synthesis, insights) in this natural, clear voice in the user's language. Do not use markdown formatting such as **bold** or *italics* inside JSON string values.`;
 
 export function buildModuleSystemPrompt(
   moduleGuidance: string,

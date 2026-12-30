@@ -13,20 +13,47 @@ import type {
 const YOGA_GUIDANCE = `Connect Patanjali's Yoga Sutra framework with the user's everyday experience thoughtfully and compassionately.
 CRITICAL BOUNDARY: Present this strictly as philosophical reflection, never as medical, clinical, or psychological diagnosis or therapy.
 
-Map their reflection through:
-- Citta-Vrittis (mental fluctuations): pramana, viparyaya, vikalpa, nidra, smriti
-- Klesas (root afflictions): avidya, asmita, raga, dvesha, abhinivesha
+Map their reflection through ALL five Citta-Vrittis and ALL five Klesas:
+- vrittis: pramana, viparyaya, vikalpa, nidra, smriti
+- kleshas: avidya, asmita, raga, dvesha, abhinivesha
 
-For each: detected (boolean), intensity (0-1), insight (specific to their words, plain English).
+For EVERY single vritti and klesha key, provide { "detected": boolean, "intensity": number (0 to 1), "insight": string (1-2 specific sentences tied to their words, or brief reason if not prominent) }.
 
 Also provide:
 - dominant_vritti, dominant_klesha
 - vritti_summary, klesha_summary (clear, concise summary)
-- abhyasa.practices: 3-4 practical, grounded reflective practices (name, sanskrit, description)
-- abhyasa.philosophical_alignment: how this connects to Patanjali's framework (clearly framed as philosophical interpretation)
+- abhyasa.practices: 3-4 practical reflective practices ({ "name": string, "sanskrit": string, "description": string }). For "sanskrit", ONLY use well-attested Yoga Sutra terms (such as abhyasa, vairagya, pratipaksha-bhavana, maitri-karuna, pranayama, dhyana, svadhyaya) or "" — NEVER invent Sanskrit compounds.
+- abhyasa.philosophical_alignment: how this connects to Patanjali's framework
 - abhyasa.psychological_insight: everyday experiential insight without clinical/medical claims
 
-Respond ONLY with valid JSON matching the expected schema.`;
+Respond ONLY with valid JSON matching this exact structure:
+{
+  "dominant_vritti": "smriti",
+  "dominant_klesha": "dvesha",
+  "vritti_summary": "...",
+  "klesha_summary": "...",
+  "vrittis": {
+    "pramana": { "detected": false, "intensity": 0.2, "insight": "..." },
+    "viparyaya": { "detected": true, "intensity": 0.6, "insight": "..." },
+    "vikalpa": { "detected": false, "intensity": 0.2, "insight": "..." },
+    "nidra": { "detected": false, "intensity": 0.1, "insight": "..." },
+    "smriti": { "detected": true, "intensity": 0.8, "insight": "..." }
+  },
+  "kleshas": {
+    "avidya": { "detected": true, "intensity": 0.5, "insight": "..." },
+    "asmita": { "detected": false, "intensity": 0.2, "insight": "..." },
+    "raga": { "detected": false, "intensity": 0.1, "insight": "..." },
+    "dvesha": { "detected": true, "intensity": 0.8, "insight": "..." },
+    "abhinivesha": { "detected": false, "intensity": 0.1, "insight": "..." }
+  },
+  "abhyasa": {
+    "practices": [
+      { "name": "...", "sanskrit": "pratipaksha-bhavana", "description": "..." }
+    ],
+    "philosophical_alignment": "...",
+    "psychological_insight": "..."
+  }
+}`;
 
 const VRITTI_IDS: VrittiId[] = ["pramana", "viparyaya", "vikalpa", "nidra", "smriti"];
 const KLESHA_IDS: KleshaId[] = ["avidya", "asmita", "raga", "dvesha", "abhinivesha"];
